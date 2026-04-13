@@ -1,4 +1,4 @@
-import { Medico } from "../models/Medico.js";
+import { Medico } from "../models/medico.model.js";
 
 export class MedicoRepository {
     constructor() {
@@ -6,9 +6,26 @@ export class MedicoRepository {
         this.medicos = [];
     }
 
-    findById(id) {
-        return this.medicos.find(m => m.id === Number(id));
+initializeMedicoMock() {
+    const medicoMock = new Medico(
+        1,
+        "user1",
+        "123",
+        "Juan",
+        [],
+        [],
+        [],
+        ["lunes"]
+    );
+
+    this.medicos.push(medicoMock);
+
+    if (this.nextId <= 1) {
+        this.nextId = 2;
     }
+
+    return medicoMock;
+}
 
     save(medico) {
         if (!medico.id) {
@@ -23,8 +40,13 @@ export class MedicoRepository {
         return medico;
     }
 
-    static instance() {
-        this._instance ||= new MedicoRepository();
+   static instance() {
+        this._instance ||= new this();
         return this._instance;
     }
+
+findById(id) {
+    return this.medicos.find(m => m.id === Number(id));
+}
+
 }
