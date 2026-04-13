@@ -4,9 +4,22 @@ export class MedicoRepository {
     constructor() {
         this.nextId = 1;
         this.medicos = [];
+        this.initializeMedicoMock();
     }
 
 initializeMedicoMock() {
+    const disponibilidadMock = {
+  id: 1,
+  diaSemana: "LUNES",
+  horaInicio: 8,
+  horaFin: 12
+};
+    const disponibilidadMock2 = {
+  id: 2,
+  diaSemana: "MARTES",
+  horaInicio: 10,
+  horaFin: 15
+};
     const medicoMock = new Medico(
         1,
         "user1",
@@ -15,7 +28,7 @@ initializeMedicoMock() {
         [],
         [],
         [],
-        ["lunes"]
+        [disponibilidadMock, disponibilidadMock2]
     );
 
     this.medicos.push(medicoMock);

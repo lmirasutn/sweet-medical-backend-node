@@ -12,20 +12,8 @@ export class Medico {
         this.disponibilidades = disponibilidades;
     }
 
-    eliminarDisponibilidad (disponibilidad) {
-        this.disponibilidades = this.disponibilidades.filter(d => d !== disponibilidad);
+    eliminarDisponibilidad (disponibilidadId) {
+        this.disponibilidades = this.disponibilidades.filter(d => d.id !== disponibilidadId);
     }
 
-    editarDisponibilidad(disponibilidadActual, nuevaDisponibilidad) {
-  const existeConflicto = this.disponibilidades.some(f =>
-    f.diaSemana === nuevaDisponibilidad.diaSemana &&
-    f.horaInicio < nuevaDisponibilidad.horaFin &&
-    f.horaFin > nuevaDisponibilidad.horaInicio
-  );
-
-  if (!existeConflicto) {
-    this.eliminarDisponibilidad(disponibilidadActual);
-    this.disponibilidades.push(nuevaDisponibilidad);
-  }
-}
 }

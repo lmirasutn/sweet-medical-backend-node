@@ -10,22 +10,26 @@ export class MedicoController {
     } 
 
     editarDisponibilidad(req, res) {
-    
-        const { medicoId } = req.params;
-        const { disponibilidadActual, nuevaDisponibilidad } = req.body;
-        try {
-            this.MedicoService.editarDisponibilidad(medicoId, disponibilidadActual, nuevaDisponibilidad);
-            res.status(200).json({ message: 'Disponibilidad editada correctamente' });
+        
+        
+        const { medicoId, disponibilidadId} = req.params;
+        const {nuevaDisponibilidad } = req.body;
+  try {
+   const medicoActualizado = this.MedicoService.editarDisponibilidad(
+      Number(medicoId),
+      Number(disponibilidadId),
+      nuevaDisponibilidad
+    );
+            res.status(200).json({medico: medicoActualizado});
         } catch (error) {
             res.status(400).json({ error: error.message });
         }
     }
 
     eliminarDisponibilidad(req, res) {
-        const { medicoId } = req.params;
-        const { disponibilidad } = req.body;
+        const { medicoId, disponibilidadId } = req.params;
         try {
-            this.MedicoService.eliminarDisponibilidad(medicoId, disponibilidad);
+            this.MedicoService.eliminarDisponibilidad(medicoId, Number(disponibilidadId));
             res.status(200).json({ message: 'Disponibilidad eliminada correctamente' });
         } catch (error) {
             res.status(400).json({ error: error.message });
