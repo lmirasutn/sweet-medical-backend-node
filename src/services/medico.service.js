@@ -1,4 +1,9 @@
 import { MedicoRepository } from '../repositories/medico.repository.js';
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat.js";
+
+dayjs.extend(customParseFormat);
+import { DisponibilidadHoraria } from '../models/disponibilidadHoraria.model.js';
 
 export class MedicoService {
 constructor({
@@ -9,7 +14,13 @@ constructor({
 }
 
 editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
-  console.log("LLegue a editar disponibilidad en service de medicos");
+
+  const nueva = new DisponibilidadHoraria(
+    nuevaDisponibilidad.diaSemana,
+    nuevaDisponibilidad.horaInicio,
+    nuevaDisponibilidad.horaFin
+  );
+
   const medico = this.MedicoRepository.findById(medicoId);
 
   if (!medico) {
@@ -25,28 +36,33 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
   }
 
   const existeConflicto = medico.disponibilidades
-    .filter(f => f.id !== idDisponibilidad) 
-    .some(f =>
-      f.diaSemana === nuevaDisponibilidad.diaSemana &&
-      f.horaInicio < nuevaDisponibilidad.horaFin &&
-      f.horaFin > nuevaDisponibilidad.horaInicio
-    );
+    .filter(d => d.id !== idDisponibilidad)
+    .some(d => {
+      const existente = new DisponibilidadHoraria(
+        d.diaSemana,
+        d.horaInicio,
+        d.horaFin
+      );
+
+      return nueva.seSolapa(existente);
+    });
 
   if (existeConflicto) {
-    throw new Error("Conflicto de disponibilidad");
-  }
+    throw new Error("Horario ocupado para el médico en ese día y horario");
+    }
 
-medico.disponibilidades = medico.disponibilidades.map(d => {
-  if (d.id === idDisponibilidad) {
-    return {
-      id: d.id, 
-      diaSemana: nuevaDisponibilidad.diaSemana,
-      horaInicio: nuevaDisponibilidad.horaInicio,
-      horaFin: nuevaDisponibilidad.horaFin
-    };
-  }
-  return d;
-});
+  medico.disponibilidades = medico.disponibilidades.map(d => {
+    if (d.id === idDisponibilidad) {
+      return {
+        id: d.id,
+        diaSemana: nueva.diaSemana,
+        horaInicio: nueva.horaDesde.format("HH:mm"),
+        horaFin: nueva.horaHasta.format("HH:mm")
+      };
+    }
+    return d;
+  });
+
   this.MedicoRepository.save(medico);
 
   return medico;

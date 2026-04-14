@@ -11,14 +11,14 @@ initializeMedicoMock() {
     const disponibilidadMock = {
   id: 1,
   diaSemana: "LUNES",
-  horaInicio: 8,
-  horaFin: 12
+  horaInicio: "08:00",
+  horaFin: "12:00"
 };
     const disponibilidadMock2 = {
   id: 2,
   diaSemana: "MARTES",
-  horaInicio: 10,
-  horaFin: 15
+  horaInicio: "10:00",
+  horaFin: "15:00"
 };
     const medicoMock = new Medico(
         1,
