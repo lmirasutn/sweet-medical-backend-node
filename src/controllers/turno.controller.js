@@ -14,8 +14,9 @@ export class TurnoController {
 
     altaTurno(req, res){
         const { medico, paciente, fechaHora, sede } = req.body;
+        const turno = { medico, paciente, fechaHora, sede };
         try {
-            const turnoCreado = this.turnoService.altaTurno(medico, paciente, fechaHora, sede);
+            const turnoCreado = this.turnoService.altaTurno(turno);
             res.status(200).json({turno: turnoCreado});
         } catch(error) {
             if(error.message === "Medico no disponible"){
