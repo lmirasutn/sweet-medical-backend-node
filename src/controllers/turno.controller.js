@@ -12,6 +12,20 @@ export class TurnoController {
         this.turnoService = turnoService;
     }
 
+    altaTurno(req, res){
+        const { medico, paciente, fechaHora, sede } = req.body;
+        try {
+            const turnoCreado = this.turnoService.altaTurno(medico, paciente, fechaHora, sede);
+            res.status(200).json({turno: turnoCreado});
+        } catch(error) {
+            if(error.message === "Medico no disponible"){
+                res.status(404).json({error: error.message});
+            } else {
+                res.status(400).json({error: error.message});
+            }
+        }
+    
+
     /*
     Para llamar al service con bajaTurno usamos try catch porque el service puede tirar errores con throw new Error(...):
 
