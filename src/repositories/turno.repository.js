@@ -35,6 +35,15 @@ export class TurnoRepository {
         return turnoMock;
     }
 
+    save(turno) {
+        const existe = this.turnos.find(t => (t.medico === turno.medico && t.fechaHora  === turno.fechaHora))
+       if(!existe){
+           this.turnos.push(turno);
+           return "Turno creado";
+           }
+        return "Turno ocupado"
+    }
+
     save(turno) { // Recibe un turno que ya fue modificado (con estado CANCELADO) y tiene que actualizarlo en el array this.turnos.
         // 1°: Encontrar en qué posición del array está ese turno: el index
         const index = this.turnos.findIndex(t => t.id === turno.id); // Recorre el array y encuentra la posición del turno cuyo id coincida con el id del turno que me pasaron. === es igualdad estricta: 1 === '1' es false porque uno es number y el otro string
