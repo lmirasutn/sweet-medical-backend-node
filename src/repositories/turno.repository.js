@@ -36,13 +36,16 @@ export class TurnoRepository {
     }
 
     save(turno) {
-        const existe = this.turnos.find(t => (t.medico === turno.medico && t.fechaHora  === turno.fechaHora))
-       if(!existe){
-           this.turnos.push(turno);
-           return "Turno creado";
-           }
-        return "Turno ocupado"
-    }
+    const existe = this.turnos.find(t =>
+        t.medico === turno.medico &&
+        t.fechaHora === turno.fechaHora
+    );
+
+    if (existe) return null;
+
+    this.turnos.push(turno);
+    return turno;
+}
 
     save(turno) { // Recibe un turno que ya fue modificado (con estado CANCELADO) y tiene que actualizarlo en el array this.turnos.
         // 1°: Encontrar en qué posición del array está ese turno: el index
