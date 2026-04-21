@@ -1,59 +1,79 @@
-import {
-  medicoService,
-  MedicoNotFoundError,
-  MatriculaDuplicadaError,
-} from "../services/medicoService.js";
+import { MedicoService } from "../services/medico.service.js";
 
-function handleError(res, error) {
-  if (error instanceof MedicoNotFoundError) {
-    return res.status(404).json({ error: error.message });
-  }
-  if (error instanceof MatriculaDuplicadaError) {
-    return res.status(409).json({ error: error.message });
-  }
-  console.error(error);
-  return res.status(500).json({ error: "Error interno del servidor." });
+export class MedicoController {
+
+    constructor({
+        medicoService = MedicoService.instance()
+    } = {}) {
+        this.MedicoService = medicoService;
+    }
+
+    obtenerTodos(req, res) {
+        const medicos = this.MedicoService.obtenerTodos();
+        res.status(200).json(medicos);
+    }
+
+    obtenerPorId(req, res) {
+        const { medicoId } = req.params;
+        try {
+            const medico = this.MedicoService.obtenerPorId(medicoId);
+            res.status(200).json(medico);
+        } catch (error) {
+            res.status(404).json({ error: error.message });
+        }
+    }
+
+    crear(req, res) {
+        try {
+            const medico = this.MedicoService.crear(req.body);
+            res.status(201).json(medico);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    actualizar(req, res) {
+        const { medicoId } = req.params;
+        try {
+            const medico = this.MedicoService.actualizar(medicoId, req.body);
+            res.status(200).json(medico);
+        } catch (error) {
+            res.status(404).json({ error: error.message });
+        }
+    }
+
+    eliminar(req, res) {
+        const { medicoId } = req.params;
+        try {
+            this.MedicoService.eliminar(medicoId);
+            res.status(200).json({ message: 'Médico eliminado correctamente' });
+        } catch (error) {
+            res.status(404).json({ error: error.message });
+        }
+    }
+
+    editarDisponibilidad(req, res) {
+        const { medicoId, disponibilidadId } = req.params;
+        const { nuevaDisponibilidad } = req.body;
+        try {
+            const medicoActualizado = this.MedicoService.editarDisponibilidad(
+                Number(medicoId),
+                Number(disponibilidadId),
+                nuevaDisponibilidad
+            );
+            res.status(200).json({ medico: medicoActualizado });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    eliminarDisponibilidad(req, res) {
+        const { medicoId, disponibilidadId } = req.params;
+        try {
+            this.MedicoService.eliminarDisponibilidad(medicoId, Number(disponibilidadId));
+            res.status(200).json({ message: 'Disponibilidad eliminada correctamente' });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
 }
-
-export const medicoController = {
-  getAll(req, res) {
-    const medicos = medicoService.obtenerTodos();
-    res.json(medicos);
-  },
-
-  getById(req, res) {
-    try {
-      const medico = medicoService.obtenerPorId(req.params.id);
-      res.json(medico);
-    } catch (error) {
-      handleError(res, error);
-    }
-  },
-
-  create(req, res) {
-    try {
-      const medico = medicoService.crear(req.body);
-      res.status(201).json(medico);
-    } catch (error) {
-      handleError(res, error);
-    }
-  },
-
-  update(req, res) {
-    try {
-      const medico = medicoService.actualizar(req.params.id, req.body);
-      res.json(medico);
-    } catch (error) {
-      handleError(res, error);
-    }
-  },
-
-  delete(req, res) {
-    try {
-      medicoService.eliminar(req.params.id);
-      res.status(204).send();
-    } catch (error) {
-      handleError(res, error);
-    }
-  },
-};
