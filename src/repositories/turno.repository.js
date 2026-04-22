@@ -23,7 +23,7 @@ export class TurnoRepository {
             1,
             {id: 1, nombre: "Doctor 1"},
             {id: 1, nombre: "Paciente 1"},
-            new Date('2026-04-14T19:30:00-03:00'),
+            new Date('2026-12-01T19:30:00-03:00'),
             {id: 1, lugar: "Hospital 1"},
             {id: 1, nombre: "Practica 1"},
             EstadoTurno.CONFIRMADO,

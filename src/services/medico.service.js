@@ -43,7 +43,7 @@ crearDisponibilidad(medicoId, datos) {
 
     //  Validamos que no haya conflicto con las existentes
     const tieneConflicto = medico.disponibilidades.some(d => {
-        const existente = new DisponibilidadHoraria(d.diaSemana, d.horaInicio, d.horaFin);
+        const existente = new DisponibilidadHoraria(d.diaSemana, d.horaDesde, d.horaHasta);
         // seSolapa devuelve un boolean indicando si hay solapamiento entre el nuevo horario y el existente
         return nueva.seSolapa(existente);
     });
@@ -75,12 +75,13 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
 
   const nueva = new DisponibilidadHoraria(
     nuevaDisponibilidad.diaSemana,
-    nuevaDisponibilidad.horaInicio,
-    nuevaDisponibilidad.horaFin
+    nuevaDisponibilidad.horaDesde,   // antes: horaInicio Modifique en todas partes del código(creo)
+    nuevaDisponibilidad.horaHasta    // antes: horaFin Modifique en todas partes del código (creo)
   );
 
   const medico = this.MedicoRepository.findById(medicoId);
-
+  console.log("nuevaDisponibilidad:", nuevaDisponibilidad);
+  console.log("disponibilidades del medico:", medico.disponibilidades);
   if (!medico) {
     throw new Error('Médico no encontrado');
   }
@@ -98,8 +99,8 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
     .some(d => {
       const existente = new DisponibilidadHoraria(
         d.diaSemana,
-        d.horaInicio,
-        d.horaFin
+        d.horaDesde,  
+        d.horaHasta    
       );
 
       return nueva.seSolapa(existente);
@@ -114,8 +115,8 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
       return {
         id: d.id,
         diaSemana: nueva.diaSemana,
-        horaInicio: nueva.horaDesde.format("HH:mm"),
-        horaFin: nueva.horaHasta.format("HH:mm")
+        horaDesde: nueva.horaDesde.format("HH:mm"),   
+        horaHasta: nueva.horaHasta.format("HH:mm")    
       };
     }
     return d;

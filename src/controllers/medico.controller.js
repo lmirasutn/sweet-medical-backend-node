@@ -54,7 +54,8 @@ export class MedicoController {
 
     editarDisponibilidad(req, res) {
         const { medicoId, disponibilidadId} = req.params;
-        const {nuevaDisponibilidad } = req.body;
+        //Cambie esto: const {nuevaDisponibilidad}  = req.body; El idDisponibilidad viene como string desde la URL ("1") y en el array es número (1).
+        const nuevaDisponibilidad  = req.body;
   try {
    const medicoActualizado = this.MedicoService.editarDisponibilidad(
       Number(medicoId),
