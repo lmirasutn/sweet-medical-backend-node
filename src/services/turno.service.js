@@ -16,7 +16,7 @@ import { Turno } from "../models/turno.model.js";
 import dayjs from "dayjs";
 
 export class TurnoService {
-    constructor ({turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance()} = {}){
+    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance() } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoRepository = medicoRepository;
     }
@@ -42,14 +42,14 @@ export class TurnoService {
     El service hace new TurnoRepository() → crea un array con el mock
     El controller hace new TurnoRepository() → crea otro array diferente
     Entonces si cancelás un turno desde el service, el cambio queda en el array del service, pero el controller ve su propio array sin los cambios.
-    */ 
+    */
 
     static instance() {
         this._instance ||= new TurnoService();
         return this._instance;
     }
 
-    altaTurno({ medicoId, paciente, fechaHora, sede, practica }) {
+    altaTurno(medicoId, paciente, fechaHora, sede, practica) {
         const medico = this.medicoRepository.findById(medicoId);
         if (!medico) throw new Error("Médico no encontrado");
 
@@ -72,20 +72,20 @@ export class TurnoService {
         const nuevoTurno = new Turno(null, medico, paciente, new Date(fechaHora), sede, practica, EstadoTurno.RESERVADO, [], 0);
         return this.turnoRepository.create(nuevoTurno);
     }
-        
+
     bajaTurno(id, motivo) {
         const turno = this.turnoRepository.findById(id); //Es el id que viene del controller: /turnos/1 -> el controller extrae el id, se lo pasa al service y el service se lo pasa al repository para buscar el turno.
-        if(!turno){ //No podemos hacer turno.id === -1 porque findById usa find y éste devuelve undefined si no encontró nada. A diferencia de findByIndex que usa findIndex y éste devuelve -1 si no encontró nada
-            throw new Error ("Turno no encontrado");
-        }  
+        if (!turno) { //No podemos hacer turno.id === -1 porque findById usa find y éste devuelve undefined si no encontró nada. A diferencia de findByIndex que usa findIndex y éste devuelve -1 si no encontró nada
+            throw new Error("Turno no encontrado");
+        }
         if (!turno.puedeSerCancelado()) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }
 
         turno.actualizarEstado(EstadoTurno.CANCELADO, null, motivo); //El motivo viene del controller. Especificamente en el body (json)
-        
+
         this.turnoRepository.save(turno);
         return turno;
     }
-    
+
 }
