@@ -51,6 +51,7 @@ describe("Turno Service", () => {
         })
 
         test('Si ya existe un turno para ese médico en esa fecha/hora, devuelve error', () => {
+            const proximoLunes = dayjs().day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = {
                 id: 1,
                 disponibilidades: [
@@ -59,10 +60,11 @@ describe("Turno Service", () => {
             };
             turnoService.medicoRepository.findById = jest.fn().mockReturnValue(medicoConDisponibilidad); // Mockear el medico para que exista y tenga disponibilidad
             turnoService.turnoRepository.findByMedicoAndFechaHora = jest.fn().mockReturnValue({ id: 1 }); // Mockear findByMedicoAndFechaHora para que devuelva un turno existente
-            expect(() => turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, "2026-04-14T10:00:00", { id: 1 }, { id: 1 })).toThrow("El médico ya tiene un turno asignado en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
+            expect(() => turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), { id: 1 }, { id: 1 })).toThrow("El médico ya tiene un turno asignado en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
         })
 
         test('Si todo es válido, se crea el turno exitosamente', () => {
+            const proximoLunes = dayjs().day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = { // Mockear el medico para que exista y tenga disponibilidad
                 id: 1,
                 disponibilidades: [
@@ -75,7 +77,7 @@ describe("Turno Service", () => {
                 turno.id = 2;
                 return turno;
             });
-            const turnoCreado = turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, "2026-04-14T10:00:00", { id: 1 }, { id: 1 });
+            const turnoCreado = turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), { id: 1 }, { id: 1 });
             expect(turnoCreado.estado).toBe(EstadoTurno.RESERVADO); // Verificar que el turno creado tiene estado RESERVADO
         })
     })
