@@ -10,7 +10,7 @@
 		}
 	],
 	"item": [
-				{
+		{
 			"name": "Health Check",
 			"request": {
 				"method": "GET",
@@ -26,7 +26,6 @@
 			"name": "Turnos",
 			"item": [
 				{
-					{
 					"name": "Alta de Turno",
 					"request": {
 						"method": "POST",
@@ -34,7 +33,7 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
-							}    
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/turnos",
@@ -43,15 +42,16 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"medico\": 5,\n    \"paciente\": 12,\n    \"fechaHora\": \"2026-04-20T10:30:00\",\n    \"sede\": \"CENTRAL\"\n}",
+							"raw": "{\n    \"medicoId\": 1,\n    \"paciente\": 12,\n    \"fechaHora\": \"2026-04-20T10:30:00\",\n    \"sede\": \"CENTRAL\",\n    \"practica\": \"CONSULTA\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
-        }
-      }
-    }
-  }
-},
+								}
+							}
+						}
+					}
+				},
+				{
 					"name": "Baja de Turno",
 					"request": {
 						"method": "DELETE",
@@ -83,6 +83,56 @@
 			"name": "Medicos",
 			"item": [
 				{
+					"name": "Obtener Disponibilidades",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1", "disponibilidades"]
+						}
+					}
+				},
+				{
+					"name": "Obtener Disponibilidad por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1", "disponibilidades", "1"]
+						}
+					}
+				},
+				{
+					"name": "Crear Disponibilidad",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1", "disponibilidades"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nuevaDisponibilidad\": {\n        \"diaSemana\": \"LUNES\",\n        \"horaInicio\": \"09:00\",\n        \"horaFin\": \"13:00\"\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
 					"name": "Editar Disponibilidad",
 					"request": {
 						"method": "PUT",
@@ -99,7 +149,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"diaSemana\": \"LUNES\",\n    \"horaInicio\": 9,\n    \"horaFin\": 13\n}",
+							"raw": "{\n    \"nuevaDisponibilidad\": {\n        \"diaSemana\": \"LUNES\",\n        \"horaInicio\": \"09:00\",\n        \"horaFin\": \"13:00\"\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
