@@ -45,6 +45,14 @@ export class TurnoService {
         return this._instance;
     }
 
+    altaTurno(turno) {
+        const creado = this.turnoRepository.save(turno);
+        if (!creado) {
+            throw new Error("El médico está ocupado en este horario");
+        }
+        return creado;
+    }   
+        
     bajaTurno(id, motivo) {
         const turno = this.turnoRepository.findById(id); //Es el id que viene del controller: /turnos/1 -> el controller extrae el id, se lo pasa al service y el service se lo pasa al repository para buscar el turno.
         if(!turno){ //No podemos hacer turno.id === -1 porque findById usa find y éste devuelve undefined si no encontró nada. A diferencia de findByIndex que usa findIndex y éste devuelve -1 si no encontró nada
