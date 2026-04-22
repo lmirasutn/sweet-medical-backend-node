@@ -8,24 +8,24 @@ El flujo correcto es:
 cliente → request → controller → llama al service → devuelve resultado → controller → response → cliente
 */
 export class TurnoController {
-    constructor({turnoService = TurnoService.instance()} = {}){
+    constructor({ turnoService = TurnoService.instance() } = {}) {
         this.turnoService = turnoService;
     }
 
-    altaTurno(req, res){
-        const { medico, paciente, fechaHora, sede } = req.body;
-        const turno = { medico, paciente, fechaHora, sede };
+    altaTurno(req, res) {
+        const { medicoId, paciente, fechaHora, sede, practica } = req.body;
         try {
-            const turnoCreado = this.turnoService.altaTurno(turno);
-            res.status(200).json({turno: turnoCreado});
-        } catch(error) {
-            if(error.message === "Medico no disponible"){
-                res.status(404).json({error: error.message});
+            const turnoCreado = this.turnoService.altaTurno(medicoId, paciente, fechaHora, sede, practica);
+            res.status(201).json({ turno: turnoCreado });
+        } catch (error) {
+            if (error.message === "Médico no encontrado") {
+                res.status(404).json({ error: error.message });
             } else {
-                res.status(400).json({error: error.message});
+                res.status(400).json({ error: error.message });
             }
         }
-    
+    }
+
 
     /*
     Para llamar al service con bajaTurno usamos try catch porque el service puede tirar errores con throw new Error(...):
@@ -36,17 +36,17 @@ export class TurnoController {
     Sin try catch esos errores harían caer la aplicación. Con try catch los atrapás y los convertís en respuestas HTTP con el código correspondiente.
     */
     bajaTurno(req, res) {
-        const {id} = req.params;
-        const {motivo} = req.body;
+        const { id } = req.params;
+        const { motivo } = req.body;
 
         try {
             const turnoActualizado = this.turnoService.bajaTurno(id, motivo);
-            res.status(200).json({turno: turnoActualizado});
-        } catch(error) {
-            if(error.message === "Turno no encontrado"){
-                res.status(404).json({error: error.message});
+            res.status(200).json({ turno: turnoActualizado });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
             } else {
-                res.status(400).json({error: error.message});
+                res.status(400).json({ error: error.message });
             }
         }
     }

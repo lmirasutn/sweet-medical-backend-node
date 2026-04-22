@@ -35,17 +35,14 @@ export class TurnoRepository {
         return turnoMock;
     }
 
-    save(turno) {
-    const existe = this.turnos.find(t =>
-        t.medico === turno.medico &&
-        t.fechaHora === turno.fechaHora
-    );
-
-    if (existe) return null;
-
-    this.turnos.push(turno);
-    return turno;
-}
+    create(turno) {
+        const proximoId = this.turnos.length > 0
+            ? Math.max(...this.turnos.map(t => t.id)) + 1
+            : 1;
+        turno.id = proximoId;
+        this.turnos.push(turno);
+        return turno;
+    }
 
     save(turno) { // Recibe un turno que ya fue modificado (con estado CANCELADO) y tiene que actualizarlo en el array this.turnos.
         // 1°: Encontrar en qué posición del array está ese turno: el index
@@ -55,6 +52,15 @@ export class TurnoRepository {
             this.turnos[index] = turno;
         }
         return turno;
+    }
+
+    findByMedicoAndFechaHora(medicoId, fechaHora) {
+        const fecha = new Date(fechaHora).getTime();
+        return this.turnos.find(t =>
+            t.medico?.id === Number(medicoId) &&
+            new Date(t.fechaHora).getTime() === fecha &&
+            t.estado !== EstadoTurno.CANCELADO
+        );
     }
 
     static instance() {
