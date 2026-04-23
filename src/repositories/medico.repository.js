@@ -40,6 +40,16 @@ initializeMedicoMock() {
     return medicoMock;
 }
 
+    addDisponibilidad(medico, disponibilidad) {
+        const proximoId = medico.disponibilidades.length > 0
+            ? Math.max(...medico.disponibilidades.map(d => d.id)) + 1
+            : 1;
+        const disponibilidadConId = { id: proximoId, ...disponibilidad };
+        medico.disponibilidades.push(disponibilidadConId);
+        this.save(medico);
+        return disponibilidadConId;
+    }
+
     save(medico) {
         if (!medico.id) {
             medico.id = this.nextId++;
@@ -59,7 +69,16 @@ initializeMedicoMock() {
     }
 
 findById(id) {
-    return this.medicos.find(m => m.id === Number(id));
+    const medico = this.medicos.find(m => m.id === Number(id));
+    if (!medico) throw new Error('Médico no encontrado');
+    return medico;
+}
+
+findDisponibilidadById(medicoId, disponibilidadId) {
+    const medico = this.findById(medicoId);
+    const disponibilidad = medico.disponibilidades.find(d => d.id === disponibilidadId);
+    if (!disponibilidad) throw new Error('Disponibilidad no encontrada');
+    return disponibilidad;
 }
 
 }

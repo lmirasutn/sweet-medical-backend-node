@@ -1,5 +1,6 @@
 import { application } from "express";
 import { MedicoService } from "../services/medico.service.js";
+import { DiaSemana } from "../enums/diaSemana.enum.js";
 
 export class MedicoController {
 
@@ -38,11 +39,14 @@ export class MedicoController {
 
     crearDisponibilidad(req, res) {
     const { medicoId } = req.params;
-    const { nuevaDisponibilidad } = req.body; // El JSON debe venir con diaSemana, horaInicio, horaFin
+    const { diaSemana } = req.body;
+    if (!Object.values(DiaSemana).includes(diaSemana)) {
+        return res.status(400).json({ error: `Día inválido. Valores aceptados: ${Object.values(DiaSemana).join(', ')}` });
+    }
     try {
-        const medicoActualizado = this.MedicoService.crearDisponibilidad(Number(medicoId), nuevaDisponibilidad);
+        const medicoActualizado = this.MedicoService.crearDisponibilidad(Number(medicoId), req.body);
         res.status(201).json({ medico: medicoActualizado });
-        } 
+        }
     catch (error) {
         res.status(400).json({ error: error.message });
         }
@@ -54,12 +58,15 @@ export class MedicoController {
 
     editarDisponibilidad(req, res) {
         const { medicoId, disponibilidadId} = req.params;
-        const {nuevaDisponibilidad } = req.body;
+        const { diaSemana } = req.body;
+        if (!Object.values(DiaSemana).includes(diaSemana)) {
+            return res.status(400).json({ error: `Día inválido. Valores aceptados: ${Object.values(DiaSemana).join(', ')}` });
+        }
   try {
    const medicoActualizado = this.MedicoService.editarDisponibilidad(
       Number(medicoId),
       Number(disponibilidadId),
-      nuevaDisponibilidad
+      req.body
     );
             res.status(200).json({medico: medicoActualizado});
         } catch (error) {

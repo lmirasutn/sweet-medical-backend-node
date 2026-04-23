@@ -16,23 +16,15 @@ constructor({
 
 obtenerDisponibilidades(medicoId) {
     const medico = this.MedicoRepository.findById(medicoId);
-    if (!medico) throw new Error('Médico no encontrado');
     return medico.disponibilidades;
 }
 
 obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
-    const medico = this.MedicoRepository.findById(medicoId);
-    if (!medico) throw new Error('Médico no encontrado');
-
-    const disponibilidad = medico.disponibilidades.find(d => d.id === idDisponibilidad);
-    if (!disponibilidad) throw new Error('Disponibilidad no encontrada');
-
-    return disponibilidad;
+    return this.MedicoRepository.findDisponibilidadById(medicoId, idDisponibilidad);
 }
 
 crearDisponibilidad(medicoId, datos) {
     const medico = this.MedicoRepository.findById(medicoId);
-    if (!medico) throw new Error('Médico no encontrado');
 
     // Usamos el modelo para validar formato y lógica horaria
     const nueva = new DisponibilidadHoraria(
@@ -50,20 +42,13 @@ crearDisponibilidad(medicoId, datos) {
 
     if (tieneConflicto) throw new Error("Horario ocupado para el médico en ese día y horario");
 
-    // Le generamos el id a la disponibilidad, el ultimo de la lista + 1
-    const proximoId = medico.disponibilidades.length > 0 
-        ? Math.max(...medico.disponibilidades.map(d => d.id)) + 1 
-        : 1;
-
     const disponibilidadAGuardar = {
-        id: proximoId,
         diaSemana: nueva.diaSemana,
         horaInicio: nueva.horaDesde.format("HH:mm"),
         horaFin: nueva.horaHasta.format("HH:mm")
     };
 
-    medico.disponibilidades.push(disponibilidadAGuardar);
-    this.MedicoRepository.save(medico); 
+    this.MedicoRepository.addDisponibilidad(medico, disponibilidadAGuardar);
 
     return medico;
 }
@@ -80,18 +65,7 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
   );
 
   const medico = this.MedicoRepository.findById(medicoId);
-
-  if (!medico) {
-    throw new Error('Médico no encontrado');
-  }
-
-  const disponibilidadActual = medico.disponibilidades.find(
-    d => d.id === idDisponibilidad
-  );
-
-  if (!disponibilidadActual) {
-    throw new Error('Disponibilidad no encontrada');
-  }
+  this.MedicoRepository.findDisponibilidadById(medicoId, idDisponibilidad);
 
   const existeConflicto = medico.disponibilidades
     .filter(d => d.id !== idDisponibilidad)
@@ -128,11 +102,6 @@ editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
 
 eliminarDisponibilidad(medicoId, idDisponibilidad) {
   const medico = this.MedicoRepository.findById(medicoId);
-
-  if (!medico) {
-    throw new Error('Médico no encontrado');
-  }
-
   medico.eliminarDisponibilidad(idDisponibilidad);
 
   this.MedicoRepository.save(medico);
