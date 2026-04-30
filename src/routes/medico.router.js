@@ -1,7 +1,7 @@
 import express from "express";
 import { MedicoController } from "../controllers/medico.controller.js";
-import { DisponibilidadHoraria } from "../models/disponibilidadHoraria.model.js";
-import { validarCampos } from "../middlewares/validarCampos.middleware.js";
+import { validarSchema } from "../middlewares/validarCampos.middleware.js";
+import { disponibilidadSchema } from "../schemas/disponibilidad.schema.js";
 
 const router = express.Router();
 const medicoController = new MedicoController();
@@ -15,12 +15,12 @@ router.get("/:medicoId/disponibilidades/:disponibilidadId", (req, res) =>
 );
 
 router.post("/:medicoId/disponibilidades",
-  validarCampos(DisponibilidadHoraria.camposRequeridos),
+  validarSchema(disponibilidadSchema),
   (req, res) => medicoController.crearDisponibilidad(req, res)
 );
 
 router.put("/:medicoId/disponibilidades/:disponibilidadId",
-  validarCampos(DisponibilidadHoraria.camposRequeridos),
+  validarSchema(disponibilidadSchema),
   (req, res) => medicoController.editarDisponibilidad(req, res)
 );
 
@@ -28,4 +28,4 @@ router.delete("/:medicoId/disponibilidades/:disponibilidadId", (req, res) =>
   medicoController.eliminarDisponibilidad(req, res)
 );
 
-export default router;  
+export default router;

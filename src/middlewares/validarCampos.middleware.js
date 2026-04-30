@@ -1,7 +1,8 @@
-export const validarCampos = (camposRequeridos) => (req, res, next) => {
-    const camposFaltantes = camposRequeridos.filter(campo => !req.body?.[campo]);
-    if (camposFaltantes.length > 0) {
-        return res.status(400).json({ error: `Faltan campos obligatorios: ${camposFaltantes.join(', ')}` });
-    }
-    next();
+export const validarSchema = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: result.error.flatten().fieldErrors });
+  }
+  req.body = result.data;
+  next();
 };

@@ -2,8 +2,6 @@ import { CambioEstadoTurno } from "./cambioEstadoTurno.model.js";
 import dayjs from "dayjs";
 
 export class Turno {
-    static camposRequeridos = ['medicoId', 'paciente', 'fechaHora', 'sede', 'practica'];
-
     constructor (id, medico, paciente, fechaHora, sede, practica, estado, historialEstados, costo) {
         this.id = id;
         this.medico = medico;
