@@ -68,8 +68,10 @@ export class TurnoRepository {
         return this._instance;
     }
 
-    findById(id) { //Recorre el array de turnos y busca coincidir el id del turno que se esta buscando.
-        return this.turnos.find(t => t.id === Number(id)); //Number convierte el id que llega desde la URL como string ("1") y en el array es un numero (1). Para que === funcione correctamente.
+    findById(id) {
+        const turno = this.turnos.find(t => t.id === Number(id));
+        if (!turno) throw new Error('Turno no encontrado');
+        return turno;
     }
 }
 

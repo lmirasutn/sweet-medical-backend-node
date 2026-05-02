@@ -54,17 +54,9 @@ export class TurnoService {
         if (!medico) throw new Error("Médico no encontrado");
 
         const fecha = dayjs(fechaHora);
-        const diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-        const diaSemana = diasSemana[fecha.day()];
-        const hora = fecha.format("HH:mm");
+        if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
 
-        const disponible = medico.disponibilidades.some(d =>
-            d.diaSemana === diaSemana &&
-            d.horaInicio <= hora &&
-            d.horaFin > hora
-        );
-
-        if (!disponible) throw new Error("El médico no está disponible en ese horario");
+        if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
 
         const turnoExistente = this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
         if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
@@ -73,11 +65,20 @@ export class TurnoService {
         return this.turnoRepository.create(nuevoTurno);
     }
 
+    medicoEstaDisponible(medico, fecha) {
+        const diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+        const diaSemana = diasSemana[fecha.day()];
+        const hora = fecha.format("HH:mm");
+        return medico.disponibilidades.some(d =>
+            d.diaSemana === diaSemana &&
+            d.horaInicio <= hora &&
+            d.horaFin > hora
+        );
+    }
+
     bajaTurno(id, motivo) {
-        const turno = this.turnoRepository.findById(id); //Es el id que viene del controller: /turnos/1 -> el controller extrae el id, se lo pasa al service y el service se lo pasa al repository para buscar el turno.
-        if (!turno) { //No podemos hacer turno.id === -1 porque findById usa find y éste devuelve undefined si no encontró nada. A diferencia de findByIndex que usa findIndex y éste devuelve -1 si no encontró nada
-            throw new Error("Turno no encontrado");
-        }
+        const turno = this.turnoRepository.findById(id);
+        if (!turno) throw new Error("Turno no encontrado");
         if (!turno.puedeSerCancelado()) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }
