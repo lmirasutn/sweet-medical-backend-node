@@ -51,6 +51,7 @@ export class TurnoService {
 
     altaTurno(medicoId, paciente, fechaHora, sede, practica) {
         const medico = this.medicoRepository.findById(medicoId);
+        if (!medico) throw new Error("Médico no encontrado");
 
         const fecha = dayjs(fechaHora);
         if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
@@ -77,6 +78,7 @@ export class TurnoService {
 
     bajaTurno(id, motivo) {
         const turno = this.turnoRepository.findById(id);
+        if (!turno) throw new Error("Turno no encontrado");
         if (!turno.puedeSerCancelado()) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }

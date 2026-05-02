@@ -38,7 +38,7 @@ export class MedicoController {
     crearDisponibilidad(req, res) {
     const { medicoId } = req.params;
     try {
-        const medicoActualizado = this.MedicoService.crearDisponibilidad(Number(medicoId), req.body);
+        const medicoActualizado = this.MedicoService.crearDisponibilidad(Number(medicoId), req.body.nuevaDisponibilidad);
         res.status(201).json({ medico: medicoActualizado });
         }
     catch (error) {
@@ -52,7 +52,7 @@ export class MedicoController {
             const medicoActualizado = this.MedicoService.editarDisponibilidad(
                 Number(medicoId),
                 Number(disponibilidadId),
-                req.body
+                req.body.nuevaDisponibilidad
             );
             res.status(200).json({medico: medicoActualizado});
         } catch (error) {

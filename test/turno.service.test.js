@@ -40,6 +40,7 @@ describe("Turno Service", () => {
         })
 
         test('Si el médico no está disponible en ese horario, devuelve error', () => {
+            const proximoMiercoles = dayjs().add(1, 'week').day(3).hour(14).minute(0).second(0); // Próximo miércoles a las 14:00 (fuera de disponibilidad del médico)
             const medicoSinDisponibilidad = {
                 id: 1,
                 disponibilidades: [
@@ -47,11 +48,11 @@ describe("Turno Service", () => {
                 ]
             };
             turnoService.medicoRepository.findById = jest.fn().mockReturnValue(medicoSinDisponibilidad); // Mockear el repository para que findById del medico devuelva un medico sin esa disponibilidad
-            expect(() => turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, "2026-04-15T14:00:00", { id: 1 }, { id: 1 })).toThrow("El médico no está disponible en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
+            expect(() => turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoMiercoles.toDate(), { id: 1 }, { id: 1 })).toThrow("El médico no está disponible en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
         })
 
         test('Si ya existe un turno para ese médico en esa fecha/hora, devuelve error', () => {
-            const proximoLunes = dayjs().day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
+            const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = {
                 id: 1,
                 disponibilidades: [
@@ -64,7 +65,7 @@ describe("Turno Service", () => {
         })
 
         test('Si todo es válido, se crea el turno exitosamente', () => {
-            const proximoLunes = dayjs().day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
+            const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = { // Mockear el medico para que exista y tenga disponibilidad
                 id: 1,
                 disponibilidades: [

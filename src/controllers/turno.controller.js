@@ -37,7 +37,7 @@ export class TurnoController {
     */
     bajaTurno(req, res) {
         const { id } = req.params;
-        const { motivo } = req.body;
+        const { motivo } = req.body ?? {};
 
         try {
             const turnoActualizado = this.turnoService.bajaTurno(id, motivo);
