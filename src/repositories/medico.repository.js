@@ -40,6 +40,10 @@ initializeMedicoMock() {
     return medicoMock;
 }
 
+    findAll() {
+        return this.medicos;
+    }
+
     save(medico) {
         if (!medico.id) {
             medico.id = this.nextId++;
@@ -61,5 +65,12 @@ initializeMedicoMock() {
 findById(id) {
     return this.medicos.find(m => m.id === Number(id));
 }
+
+    deleteById(id) {
+        const index = this.medicos.findIndex(m => m.id === Number(id));
+        if (index !== -1) {
+            this.medicos.splice(index, 1);
+        }
+    }
 
 }

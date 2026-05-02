@@ -83,6 +83,94 @@
 			"name": "Medicos",
 			"item": [
 				{
+					"name": "Obtener Todos los Médicos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos"]
+						}
+					}
+				},
+				{
+					"name": "Obtener Médico por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1"]
+						}
+					}
+				},
+				{
+					"name": "Crear Médico",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/medicos",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"usuario\": \"user2\",\n    \"matricula\": \"456\",\n    \"nombre\": \"Ana\",\n    \"especialidades\": [],\n    \"practicas\": [],\n    \"sedes\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Actualizar Médico",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Juan Actualizado\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Eliminar Médico",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", "1"]
+						}
+					}
+				},
+				{
 					"name": "Obtener Disponibilidades",
 					"request": {
 						"method": "GET",
