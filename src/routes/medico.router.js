@@ -1,7 +1,7 @@
 import express from "express";
 import { MedicoController } from "../controllers/medico.controller.js";
 import { validarSchema } from "../middlewares/validarCampos.middleware.js";
-import { disponibilidadSchema } from "../schemas/disponibilidad.schema.js";
+import { disponibilidadSchema } from "../schemas/validation/disponibilidad.schema.js";
 
 const router = express.Router();
 const medicoController = new MedicoController();

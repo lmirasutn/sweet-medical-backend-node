@@ -259,6 +259,65 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "Notificaciones",
+			"item": [
+				{
+					"name": "Obtener Notificaciones Sin Leer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notificaciones/sin-leer/:usuarioId",
+							"host": ["{{baseUrl}}"],
+							"path": ["notificaciones", "sin-leer", ":usuarioId"],
+							"variable": [
+								{
+									"key": "usuarioId",
+									"value": "68168e0ba19587af5fd6f892"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obtener Notificaciones Leídas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notificaciones/leidas/:usuarioId",
+							"host": ["{{baseUrl}}"],
+							"path": ["notificaciones", "leidas", ":usuarioId"],
+							"variable": [
+								{
+									"key": "usuarioId",
+									"value": "68168e0ba19587af5fd6f892"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Marcar Notificación como Leída",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notificaciones/:id/marcar-leida",
+							"host": ["{{baseUrl}}"],
+							"path": ["notificaciones", ":id", "marcar-leida"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "68168e0ba19587af5fd6f893"
+								}
+							]
+						}
+					}
+				}
+			]
 		}
 	]
 }

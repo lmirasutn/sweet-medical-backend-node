@@ -20,17 +20,15 @@ export class MedicoService {
 
     // ── CRUD Médicos ──────────────────────────────────────────────────────────
 
-    obtenerTodos() {
-        return this.MedicoRepository.findAll();
+    async obtenerTodos() {
+        return await this.MedicoRepository.findAll();
     }
 
-    obtenerPorId(id) {
-        const medico = this.MedicoRepository.findById(id);
-        if (!medico) throw new Error("Médico no encontrado");
-        return medico;
+    async obtenerPorId(id) {
+        return await this.MedicoRepository.findById(id);
     }
 
-    crear(datos) {
+    async crear(datos) {
         const {
             usuario,
             matricula,
@@ -42,12 +40,11 @@ export class MedicoService {
         } = datos;
 
         const medico = new Medico(null, usuario, matricula, nombre, especialidades, practicas, sedes, disponibilidades);
-        return this.MedicoRepository.save(medico);
+        return await this.MedicoRepository.save(medico);
     }
 
-    actualizar(id, datos) {
-        const medico = this.MedicoRepository.findById(id);
-        if (!medico) throw new Error("Médico no encontrado");
+    async actualizar(id, datos) {
+        const medico = await this.MedicoRepository.findById(id);
 
         const { usuario, matricula, nombre, especialidades, practicas, sedes } = datos;
         if (usuario !== undefined) medico.usuario = usuario;
@@ -57,26 +54,23 @@ export class MedicoService {
         if (practicas !== undefined) medico.practicas = practicas;
         if (sedes !== undefined) medico.sedes = sedes;
 
-        return this.MedicoRepository.save(medico);
+        return await this.MedicoRepository.save(medico);
     }
 
-    eliminar(id) {
-        const medico = this.MedicoRepository.findById(id);
-        if (!medico) throw new Error("Médico no encontrado");
-        this.MedicoRepository.deleteById(id);
+    async eliminar(id) {
+        await this.MedicoRepository.findById(id);
+        await this.MedicoRepository.deleteById(id);
     }
 
     // ── CRUD Disponibilidades ─────────────────────────────────────────────────
 
-    obtenerDisponibilidades(medicoId) {
-        const medico = this.MedicoRepository.findById(medicoId);
-        if (!medico) throw new Error('Médico no encontrado');
+    async obtenerDisponibilidades(medicoId) {
+        const medico = await this.MedicoRepository.findById(medicoId);
         return medico.disponibilidades;
     }
 
-    obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
-        const medico = this.MedicoRepository.findById(medicoId);
-        if (!medico) throw new Error('Médico no encontrado');
+    async obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
+        const medico = await this.MedicoRepository.findById(medicoId);
 
         const disponibilidad = medico.disponibilidades.find(d => d.id === idDisponibilidad);
         if (!disponibilidad) throw new Error('Disponibilidad no encontrada');
@@ -84,9 +78,8 @@ export class MedicoService {
         return disponibilidad;
     }
 
-    crearDisponibilidad(medicoId, datos) {
-        const medico = this.MedicoRepository.findById(medicoId);
-        if (!medico) throw new Error('Médico no encontrado');
+    async crearDisponibilidad(medicoId, datos) {
+        const medico = await this.MedicoRepository.findById(medicoId);
 
         const nueva = new DisponibilidadHoraria(datos.diaSemana, datos.horaInicio, datos.horaFin);
 
@@ -109,14 +102,13 @@ export class MedicoService {
         };
 
         medico.disponibilidades.push(disponibilidadAGuardar);
-        this.MedicoRepository.save(medico);
+        await this.MedicoRepository.save(medico);
 
         return medico;
     }
 
-    editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
-        const medico = this.MedicoRepository.findById(medicoId);
-        if (!medico) throw new Error('Médico no encontrado');
+    async editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
+        const medico = await this.MedicoRepository.findById(medicoId);
 
         const disponibilidadActual = medico.disponibilidades.find(d => d.id === idDisponibilidad);
         if (!disponibilidadActual) throw new Error('Disponibilidad no encontrada');
@@ -148,14 +140,13 @@ export class MedicoService {
             return d;
         });
 
-        this.MedicoRepository.save(medico);
+        await this.MedicoRepository.save(medico);
         return medico;
     }
 
-    eliminarDisponibilidad(medicoId, idDisponibilidad) {
-        const medico = this.MedicoRepository.findById(medicoId);
-        if (!medico) throw new Error('Médico no encontrado');
+    async eliminarDisponibilidad(medicoId, idDisponibilidad) {
+        const medico = await this.MedicoRepository.findById(medicoId);
         medico.eliminarDisponibilidad(idDisponibilidad);
-        this.MedicoRepository.save(medico);
+        await this.MedicoRepository.save(medico);
     }
 }

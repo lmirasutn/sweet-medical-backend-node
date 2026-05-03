@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DiaSemana } from "../enums/diaSemana.enum.js";
+import { DiaSemana } from "../../enums/diaSemana.enum.js";
 
 export const disponibilidadSchema = z.object({
   nuevaDisponibilidad: z.object({

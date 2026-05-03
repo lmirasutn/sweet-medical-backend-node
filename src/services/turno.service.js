@@ -49,20 +49,19 @@ export class TurnoService {
         return this._instance;
     }
 
-    altaTurno(medicoId, paciente, fechaHora, sede, practica) {
-        const medico = this.medicoRepository.findById(medicoId);
-        if (!medico) throw new Error("Médico no encontrado");
-
+    async altaTurno(medicoId, paciente, fechaHora, sede, practica) {
+        const medico = await this.medicoRepository.findById(medicoId);
+                
         const fecha = dayjs(fechaHora);
         if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
 
         if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
 
-        const turnoExistente = this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
+        const turnoExistente = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
         if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
 
         const nuevoTurno = new Turno(null, medico, paciente, new Date(fechaHora), sede, practica, EstadoTurno.RESERVADO, [], 0);
-        return this.turnoRepository.create(nuevoTurno);
+        return await this.turnoRepository.create(nuevoTurno);
     }
 
     medicoEstaDisponible(medico, fecha) {
@@ -76,16 +75,15 @@ export class TurnoService {
         );
     }
 
-    bajaTurno(id, motivo) {
-        const turno = this.turnoRepository.findById(id);
-        if (!turno) throw new Error("Turno no encontrado");
+    async bajaTurno(id, motivo) {
+        const turno = await this.turnoRepository.findById(id);
         if (!turno.puedeSerCancelado()) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }
 
         turno.actualizarEstado(EstadoTurno.CANCELADO, null, motivo); //El motivo viene del controller. Especificamente en el body (json)
 
-        this.turnoRepository.save(turno);
+        await this.turnoRepository.save(turno);
         return turno;
     }
 
