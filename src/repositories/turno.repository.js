@@ -1,66 +1,36 @@
 /* 
-Como el enunciado dice que no usen base de datos real, el repository guarda todo en un array en memoria que simula lo que sería una tabla en una base de datos. 
-
-Por qué deberían haber métodos? 
-Porque necesitás una forma de interactuar con esos datos, igual que lo harías con una base de datos real. En una base de datos harías queries como SELECT, UPDATE, DELETE. Acá los reemplazás con métodos como:
-
-findById(id) → equivale a SELECT * WHERE id = ?
-save(turno) → equivale a INSERT o UPDATE
-
-Tu endpoint necesita buscar el turno y luego actualizarlo, entonces necesitás esos dos métodos como mínimo.
+El repository es la capa de acceso a datos que interactúa con mongo db a traves de mongoose.
+Métodos principales:
+- create(turno) → crea un nuevo turno en la BD
+- findById(id) → busca un turno por su _id
+- save(turno) → actualiza un turno existente
+- findByMedicoAndFechaHora() → búsqueda específica
 */ 
-import { Turno } from "../models/turno.model.js";
+
+import TurnoModel from "../models/mongoose/turno.model.js";
 import { EstadoTurno } from "../enums/estadoTurno.enum.js";
 
 export class TurnoRepository {
-    constructor() {
-        this.turnos = [];
-        this.initializeTurnoMock();
+
+    async create(turno) {
+        const nuevoTurno = new TurnoModel(turno);
+        return await nuevoTurno.save();
     }
 
-    initializeTurnoMock() {
-        const turnoMock = new Turno(
-            1,
-            {id: 1, nombre: "Doctor 1"},
-            {id: 1, nombre: "Paciente 1"},
-            new Date('2026-04-14T19:30:00-03:00'),
-            {id: 1, lugar: "Hospital 1"},
-            {id: 1, nombre: "Practica 1"},
-            EstadoTurno.CONFIRMADO,
-            [],
-            10000
-        );
-
-        this.turnos.push(turnoMock);
-        return turnoMock;
+    async save(turno) { // Actualiza un turno existente por su _id
+        return await TurnoModel.findByIdAndUpdate(turno._id, turno, { new: true }); // _id es el id de mongo
     }
 
-    create(turno) {
-        const proximoId = this.turnos.length > 0
-            ? Math.max(...this.turnos.map(t => t.id)) + 1
-            : 1;
-        turno.id = proximoId;
-        this.turnos.push(turno);
-        return turno;
-    }
-
-    save(turno) { // Recibe un turno que ya fue modificado (con estado CANCELADO) y tiene que actualizarlo en el array this.turnos.
-        // 1°: Encontrar en qué posición del array está ese turno: el index
-        const index = this.turnos.findIndex(t => t.id === turno.id); // Recorre el array y encuentra la posición del turno cuyo id coincida con el id del turno que me pasaron. === es igualdad estricta: 1 === '1' es false porque uno es number y el otro string
-        // 2°: Reemplazar el elemento en esa posición con el turno modificado
-        if(index !== -1){ // Desigualdad estricta, lo opuesto de ===. "Si el index es distinto de -1, es decir, si lo encontró"
-            this.turnos[index] = turno;
-        }
-        return turno;
-    }
-
-    findByMedicoAndFechaHora(medicoId, fechaHora) {
-        const fecha = new Date(fechaHora).getTime();
-        return this.turnos.find(t =>
-            t.medico?.id === Number(medicoId) &&
-            new Date(t.fechaHora).getTime() === fecha &&
-            t.estado !== EstadoTurno.CANCELADO
-        );
+    async findByMedicoAndFechaHora(medicoId, fechaHora) {
+    // Busca un turno donde:
+    // - El médico coincida
+    // - La fecha/hora coincida
+    // - El estado no sea CANCELADO
+        return await TurnoModel.findOne({ // busca un documento que coincida con los criterios
+            medico: medicoId,  // si 'medico' es ObjectId en el schema
+            fechaHora: new Date(fechaHora), //  devuelve el documento despues de actualizar (no antes)
+            estado: { $ne: EstadoTurno.CANCELADO }  // $ne operador de mongo que significa not equal (distinto de)
+        });
     }
 
     static instance() {
@@ -68,8 +38,8 @@ export class TurnoRepository {
         return this._instance;
     }
 
-    findById(id) {
-        const turno = this.turnos.find(t => t.id === Number(id));
+    async findById(id) {
+        const turno = await TurnoModel.findById(id); // id es el _id de mongo
         if (!turno) throw new Error('Turno no encontrado');
         return turno;
     }
