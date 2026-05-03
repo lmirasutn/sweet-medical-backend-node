@@ -1,11 +1,6 @@
 import mongoose from 'mongoose';
 
 const pacienteSchema = new mongoose.Schema ({
-    id: {
-        type: Number,
-        required: true,
-        unique: true
-    },
     usuario: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Usuario',

@@ -2,11 +2,6 @@ import mongoose from 'mongoose';
 import { EstadoTurno } from "../../enums/estadoTurno.enum.js";
 
 const turnoSchema = new mongoose.Schema({
-    id: {
-        type: Number,
-        required: true,
-        unique: true
-    },
     medico: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Medico',
@@ -37,7 +32,7 @@ const turnoSchema = new mongoose.Schema({
     historialEstados: [{
         fechaHoraIngreso: Date,
         estado: String,
-        turnoId: Number,
+        turnoId: mongoose.Schema.Types.ObjectId,
         usuario: mongoose.Schema.Types.ObjectId,
         motivo: String
     }],

@@ -2,11 +2,6 @@ import mongoose from 'mongoose';
 import { boolean } from 'zod';
 
 const notificacionSchema = new mongoose.Schema ({
-    id: {
-        type: Number,
-        required: true,
-        unique: true
-    },
     destinatario: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Usuario',

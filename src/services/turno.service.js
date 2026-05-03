@@ -60,7 +60,7 @@ export class TurnoService {
         const turnoExistente = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
         if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
 
-        const nuevoTurno = new Turno(null, medico, paciente, new Date(fechaHora), sede, practica, EstadoTurno.RESERVADO, [], 0);
+        const nuevoTurno = new Turno(medico, paciente, new Date(fechaHora), sede, practica, EstadoTurno.RESERVADO, [], 0);
         return await this.turnoRepository.create(nuevoTurno);
     }
 
