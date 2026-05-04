@@ -90,12 +90,12 @@ describe("Turno Service", () => {
         })
         test('Turno con fecha en menos de anticipación entonces no se puede cancelar', async () => {
             const fechaHora = dayjs().add(30, 'minute').toDate(); // Fecha dentro de 30 minutos (menos de 1 hora)
-            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(1, null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0)); // Mockear un turno con esa fecha
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0)); // Mockear un turno con esa fecha
             await expect(turnoService.bajaTurno(1, "No llego al turno")).rejects.toThrow("No se puede cancelar el turno con menos de 1 hora de anticipación"); //El mensaje de error debe coincidir con el del service: turno.service.js
         })
         test('Turno con mas de una hora de anticipación entonces se puede cancelar', async () => {
             const fechaHora = dayjs().add(90, 'minute').toDate();
-            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(1, null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0));
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0));
             turnoService.turnoRepository.save = jest.fn().mockResolvedValue({});
             const turno = await turnoService.bajaTurno(1, "No llego al turno");
             expect(turno.estado).toBe(EstadoTurno.CANCELADO);

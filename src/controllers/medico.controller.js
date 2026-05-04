@@ -87,8 +87,8 @@ export class MedicoController {
         const { medicoId } = req.params;
         const { nuevaDisponibilidad } = req.body;
         try {
-            const medicoActualizado = await this.MedicoService.crearDisponibilidad(medicoId, nuevaDisponibilidad);
-            res.status(201).json({ medico: medicoActualizado });
+            const disponibilidad = await this.MedicoService.crearDisponibilidad(medicoId, nuevaDisponibilidad);
+            res.status(201).json(disponibilidad);
         } catch (error) {
             res.status(400).json({ error: error.message });
         }
@@ -98,12 +98,12 @@ export class MedicoController {
         const { medicoId, disponibilidadId } = req.params;
         const { nuevaDisponibilidad } = req.body;
         try {
-            const medicoActualizado = await this.MedicoService.editarDisponibilidad(
+            const disponibilidad = await this.MedicoService.editarDisponibilidad(
                 medicoId,
                 disponibilidadId,
                 nuevaDisponibilidad
             );
-            res.status(200).json({ medico: medicoActualizado });
+            res.status(200).json(disponibilidad);
         } catch (error) {
             res.status(400).json({ error: error.message });
         }

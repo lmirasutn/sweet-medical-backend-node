@@ -135,7 +135,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"usuario\": \"507f1f77bcf86cd799439011\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [],\n    \"practicas\": [],\n    \"sedes\": [],\n    \"disponibilidades\": []\n}",
+							"raw": "{\n    \"nombreUsuario\": \"jperez\",\n    \"password\": \"1234\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -147,7 +147,7 @@
 				{
 					"name": "Actualizar Médico",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -167,7 +167,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"nombre\": \"Juan Actualizado\"\n}",
+							"raw": "{\n    \"nombre\": \"Juan Actualizado\",\n    \"matricula\": \"MAT-002\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"

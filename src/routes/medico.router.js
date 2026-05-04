@@ -20,7 +20,7 @@ router.post("/", (req, res) =>
     medicoController.crear(req, res)
 );
 
-router.put("/:medicoId", (req, res) =>
+router.patch("/:medicoId", (req, res) =>
     medicoController.actualizar(req, res)
 );
 

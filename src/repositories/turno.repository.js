@@ -18,7 +18,7 @@ export class TurnoRepository {
     }
 
     async save(turno) { // Actualiza un turno existente por su _id
-        return await TurnoModel.findByIdAndUpdate(turno._id, turno, { new: true }); // _id es el id de mongo
+        return await TurnoModel.findByIdAndUpdate(turno._id, turno, { returnDocument: 'after' });
     }
 
     async findByMedicoAndFechaHora(medicoId, fechaHora) {
