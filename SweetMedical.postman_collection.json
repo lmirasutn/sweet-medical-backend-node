@@ -62,9 +62,15 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/turnos/1",
+							"raw": "{{baseUrl}}/turnos/:id",
 							"host": ["{{baseUrl}}"],
-							"path": ["turnos", "1"]
+							"path": ["turnos", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "<_id del turno>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -100,9 +106,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -143,9 +155,15 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -164,9 +182,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -176,9 +200,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades"]
+							"path": ["medicos", ":medicoId", "disponibilidades"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -188,9 +218,19 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						}
 					}
 				},
@@ -205,9 +245,15 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades"]
+							"path": ["medicos", ":medicoId", "disponibilidades"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -231,9 +277,19 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -252,9 +308,19 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						}
 					}
 				}

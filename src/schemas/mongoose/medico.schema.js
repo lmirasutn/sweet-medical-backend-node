@@ -17,20 +17,17 @@ const medicoSchema = new mongoose.Schema ({
         required: true
     },
     especialidades: [{
-        id: Number,
         nombre: String,
         duracionTurnoEnMins: Number,
         costoConsulta: Number
     }],
     practicas: [{
-        id: Number,
         codigo: String,
         nombre: String,
         duracionTurnoEnMins: Number,
         costo: Number
     }],
     sedes: [{
-        id: Number,
         nombre: String,
         direccion: String
     }],

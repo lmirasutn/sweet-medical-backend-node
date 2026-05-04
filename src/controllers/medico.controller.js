@@ -75,7 +75,7 @@ export class MedicoController {
         try {
             const disponibilidad = await this.MedicoService.obtenerDisponibilidadPorId(
                 medicoId,
-                Number(disponibilidadId)
+                disponibilidadId
             );
             res.status(200).json(disponibilidad);
         } catch (error) {
@@ -100,7 +100,7 @@ export class MedicoController {
         try {
             const medicoActualizado = await this.MedicoService.editarDisponibilidad(
                 medicoId,
-                Number(disponibilidadId),
+                disponibilidadId,
                 nuevaDisponibilidad
             );
             res.status(200).json({ medico: medicoActualizado });
@@ -112,7 +112,7 @@ export class MedicoController {
     async eliminarDisponibilidad(req, res) {
         const { medicoId, disponibilidadId } = req.params;
         try {
-            await this.MedicoService.eliminarDisponibilidad(medicoId, Number(disponibilidadId));
+            await this.MedicoService.eliminarDisponibilidad(medicoId, disponibilidadId);
             res.status(200).json({ message: 'Disponibilidad eliminada correctamente' });
         } catch (error) {
             res.status(400).json({ error: error.message });

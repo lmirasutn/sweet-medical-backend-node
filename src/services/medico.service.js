@@ -72,7 +72,7 @@ export class MedicoService {
     async obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
 
-        const disponibilidad = medico.disponibilidades.find(d => d.id === idDisponibilidad);
+        const disponibilidad = medico.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
         if (!disponibilidad) throw new Error('Disponibilidad no encontrada');
 
         return disponibilidad;
@@ -90,12 +90,7 @@ export class MedicoService {
 
         if (tieneConflicto) throw new Error("Horario ocupado para el médico en ese día y horario");
 
-        const proximoId = medico.disponibilidades.length > 0
-            ? Math.max(...medico.disponibilidades.map(d => d.id)) + 1
-            : 1;
-
         const disponibilidadAGuardar = {
-            id: proximoId,
             diaSemana: nueva.diaSemana,
             horaInicio: nueva.horaDesde.format("HH:mm"),
             horaFin: nueva.horaHasta.format("HH:mm")
@@ -110,7 +105,7 @@ export class MedicoService {
     async editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
 
-        const disponibilidadActual = medico.disponibilidades.find(d => d.id === idDisponibilidad);
+        const disponibilidadActual = medico.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
         if (!disponibilidadActual) throw new Error('Disponibilidad no encontrada');
 
         const nueva = new DisponibilidadHoraria(
@@ -120,7 +115,7 @@ export class MedicoService {
         );
 
         const existeConflicto = medico.disponibilidades
-            .filter(d => d.id !== idDisponibilidad)
+            .filter(d => d._id.toString() !== idDisponibilidad)
             .some(d => {
                 const existente = new DisponibilidadHoraria(d.diaSemana, d.horaInicio, d.horaFin);
                 return nueva.seSolapa(existente);
@@ -129,9 +124,9 @@ export class MedicoService {
         if (existeConflicto) throw new Error("Horario ocupado para el médico en ese día y horario");
 
         medico.disponibilidades = medico.disponibilidades.map(d => {
-            if (d.id === idDisponibilidad) {
+            if (d._id.toString() === idDisponibilidad) {
                 return {
-                    id: d.id,
+                    _id: d._id,
                     diaSemana: nueva.diaSemana,
                     horaInicio: nueva.horaDesde.format("HH:mm"),
                     horaFin: nueva.horaHasta.format("HH:mm")
