@@ -39,7 +39,7 @@ export class MedicoService {
             disponibilidades = []
         } = datos;
 
-        const medico = new Medico(null, usuario, matricula, nombre, especialidades, practicas, sedes, disponibilidades);
+        const medico = new Medico(usuario, matricula, nombre, especialidades, practicas, sedes, disponibilidades);
         return await this.MedicoRepository.save(medico);
     }
 

@@ -2,11 +2,6 @@ import mongoose from 'mongoose';
 import { DiaSemana } from '../../enums/diaSemana.enum.js';
 
 const medicoSchema = new mongoose.Schema ({
-    id: {
-        type: Number,
-        required: true,
-        unique: true
-    },
     usuario: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Usuario',

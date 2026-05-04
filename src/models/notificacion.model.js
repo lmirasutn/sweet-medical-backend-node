@@ -1,6 +1,5 @@
 export class Notificacion {
-    constructor(id, destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida, leida){
-        this.id = id;
+    constructor(destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida, leida){
         this.destinatario = destinatario;
         this.remitente = remitente;
         this.mensaje = mensaje;

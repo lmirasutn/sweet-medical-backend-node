@@ -42,7 +42,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"medicoId\": 1,\n    \"paciente\": 12,\n    \"fechaHora\": \"2026-04-20T10:30:00\",\n    \"sede\": \"CENTRAL\",\n    \"practica\": \"CONSULTA\"\n}",
+							"raw": "{\n    \"medicoId\": \"<_id del médico>\",\n    \"paciente\": \"<_id del paciente>\",\n    \"fechaHora\": \"2026-12-20T10:30:00\",\n    \"sede\": \"CENTRAL\",\n    \"practica\": \"CONSULTA\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -123,7 +123,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"usuario\": \"user2\",\n    \"matricula\": \"456\",\n    \"nombre\": \"Ana\",\n    \"especialidades\": [],\n    \"practicas\": [],\n    \"sedes\": []\n}",
+							"raw": "{\n    \"usuario\": \"507f1f77bcf86cd799439011\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [],\n    \"practicas\": [],\n    \"sedes\": [],\n    \"disponibilidades\": []\n}",
 							"options": {
 								"raw": {
 									"language": "json"
