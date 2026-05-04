@@ -12,7 +12,7 @@ router.get("/leidas/:usuarioId", (req, res) =>
     notificacionController.obtenerLeidas(req, res)
 );
 
-router.patch("/:id/marcar-leida", (req, res) =>
+router.patch("/:notificacionId/marcar-leida", (req, res) =>
     notificacionController.marcarComoLeida(req, res)
 );
 

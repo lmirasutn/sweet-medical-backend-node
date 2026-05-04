@@ -25,9 +25,9 @@ export class NotificacionController {
     }
 
     async marcarComoLeida(req, res) {
-        const {id} = req.params;
+        const {notificacionId} = req.params;
         try {
-            const notificacion = await this.notificacionService.marcarComoLeida(id);
+            const notificacion = await this.notificacionService.marcarComoLeida(notificacionId);
             res.status(200).json({notificacion});
         } catch(error) {
             res.status(400).json({error: error.message});

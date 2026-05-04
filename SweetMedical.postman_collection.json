@@ -269,7 +269,7 @@
 				{
 					"name": "Editar Disponibilidad",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -371,12 +371,12 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/notificaciones/:id/marcar-leida",
+							"raw": "{{baseUrl}}/notificaciones/:notificacionId/marcar-leida",
 							"host": ["{{baseUrl}}"],
-							"path": ["notificaciones", ":id", "marcar-leida"],
+							"path": ["notificaciones", ":notificacionId", "marcar-leida"],
 							"variable": [
 								{
-									"key": "id",
+									"key": "notificacionId",
 									"value": "68168e0ba19587af5fd6f893"
 								}
 							]
