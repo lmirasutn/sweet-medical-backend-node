@@ -135,7 +135,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"nombreUsuario\": \"jperez\",\n    \"password\": \"1234\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
+							"raw": "{\n    \"usuario\": {\n        \"nombreUsuario\": \"jperez\",\n        \"password\": \"1234\"\n    },\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"

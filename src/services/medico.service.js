@@ -34,8 +34,7 @@ export class MedicoService {
 
     async crear(datos) {
         const {
-            nombreUsuario,
-            password,
+            usuario: { nombreUsuario, password },
             matricula,
             nombre,
             especialidades = [],
