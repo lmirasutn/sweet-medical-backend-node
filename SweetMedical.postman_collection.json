@@ -62,9 +62,15 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/turnos/1",
+							"raw": "{{baseUrl}}/turnos/:id",
 							"host": ["{{baseUrl}}"],
-							"path": ["turnos", "1"]
+							"path": ["turnos", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "<_id del turno>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -100,9 +106,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -123,7 +135,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"usuario\": \"507f1f77bcf86cd799439011\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [],\n    \"practicas\": [],\n    \"sedes\": [],\n    \"disponibilidades\": []\n}",
+							"raw": "{\n    \"usuario\": {\n        \"nombreUsuario\": \"jperez\",\n        \"password\": \"1234\"\n    },\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -135,7 +147,7 @@
 				{
 					"name": "Actualizar Médico",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -143,13 +155,19 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"nombre\": \"Juan Actualizado\"\n}",
+							"raw": "{\n    \"nombre\": \"Juan Actualizado\",\n    \"matricula\": \"MAT-002\",\n    \"especialidades\": [\n        { \"nombre\": \"Cardiología\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 5000 }\n    ],\n    \"practicas\": [\n        { \"codigo\": \"PRAC-001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 3000 }\n    ],\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -164,9 +182,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1"]
+							"path": ["medicos", ":medicoId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -176,9 +200,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades"]
+							"path": ["medicos", ":medicoId", "disponibilidades"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						}
 					}
 				},
@@ -188,9 +218,19 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						}
 					}
 				},
@@ -205,9 +245,15 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades"]
+							"path": ["medicos", ":medicoId", "disponibilidades"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -223,7 +269,7 @@
 				{
 					"name": "Editar Disponibilidad",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -231,9 +277,19 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -252,9 +308,19 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/medicos/1/disponibilidades/1",
+							"raw": "{{baseUrl}}/medicos/:medicoId/disponibilidades/:disponibilidadId",
 							"host": ["{{baseUrl}}"],
-							"path": ["medicos", "1", "disponibilidades", "1"]
+							"path": ["medicos", ":medicoId", "disponibilidades", ":disponibilidadId"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								},
+								{
+									"key": "disponibilidadId",
+									"value": "<_id de la disponibilidad>"
+								}
+							]
 						}
 					}
 				}
@@ -305,12 +371,12 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/notificaciones/:id/marcar-leida",
+							"raw": "{{baseUrl}}/notificaciones/:notificacionId/marcar-leida",
 							"host": ["{{baseUrl}}"],
-							"path": ["notificaciones", ":id", "marcar-leida"],
+							"path": ["notificaciones", ":notificacionId", "marcar-leida"],
 							"variable": [
 								{
-									"key": "id",
+									"key": "notificacionId",
 									"value": "68168e0ba19587af5fd6f893"
 								}
 							]

@@ -20,7 +20,7 @@ export class NotificacionRepository {
         return await NotificacionModel.findByIdAndUpdate(
             notificacionId,
             { leida: true, fechaHoraLeida: new Date() },
-            { new: true }
+            { returnDocument: 'after' }
         );
     }
 

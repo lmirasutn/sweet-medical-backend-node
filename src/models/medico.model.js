@@ -12,7 +12,7 @@ export class Medico {
     }
 
     eliminarDisponibilidad (disponibilidadId) {
-        this.disponibilidades = this.disponibilidades.filter(d => d.id !== disponibilidadId);
+        this.disponibilidades = this.disponibilidades.filter(d => d._id.toString() !== disponibilidadId);
     }
 
 }

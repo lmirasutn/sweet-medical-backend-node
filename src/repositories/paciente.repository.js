@@ -10,7 +10,7 @@ export class PacienteRepository {
             const nuevoPaciente = new PacienteModel(paciente);
             return await nuevoPaciente.save();
         } else {
-            return await PacienteModel.findByIdAndUpdate(paciente._id, paciente, { new: true });
+            return await PacienteModel.findByIdAndUpdate(paciente._id, paciente, { returnDocument: 'after' });
         }
     }
 

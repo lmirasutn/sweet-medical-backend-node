@@ -20,7 +20,7 @@ router.post("/", (req, res) =>
     medicoController.crear(req, res)
 );
 
-router.put("/:medicoId", (req, res) =>
+router.patch("/:medicoId", (req, res) =>
     medicoController.actualizar(req, res)
 );
 
@@ -43,7 +43,7 @@ router.post("/:medicoId/disponibilidades",
   (req, res) => medicoController.crearDisponibilidad(req, res)
 );
 
-router.put("/:medicoId/disponibilidades/:disponibilidadId",
+router.patch("/:medicoId/disponibilidades/:disponibilidadId",
   validarSchema(disponibilidadSchema),
   (req, res) => medicoController.editarDisponibilidad(req, res)
 );

@@ -18,8 +18,8 @@ describe("Medico Service", () => {
         });
 
         test("Si el médico existe entonces devuelve sus disponibilidades", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [
-                { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [
+                { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             await expect(medicoService.obtenerDisponibilidades(1)).resolves.toEqual(medico.disponibilidades);
@@ -35,16 +35,16 @@ describe("Medico Service", () => {
         });
 
         test("Si la disponibilidad no existe entonces lanza error", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], []);
+            const medico = new Medico("user1", "123", "Juan", [], [], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
-            await expect(medicoService.obtenerDisponibilidadPorId(1, 99)).rejects.toThrow("Disponibilidad no encontrada");
+            await expect(medicoService.obtenerDisponibilidadPorId(1, "507f1f77bcf86cd799439099")).rejects.toThrow("Disponibilidad no encontrada");
         });
 
         test("Si existe entonces devuelve la disponibilidad correcta", async () => {
-            const disp = { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" };
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [disp]);
+            const disp = { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" };
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [disp]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
-            await expect(medicoService.obtenerDisponibilidadPorId(1, 1)).resolves.toEqual(disp);
+            await expect(medicoService.obtenerDisponibilidadPorId(1, "507f1f77bcf86cd799439011")).resolves.toEqual(disp);
         });
     });
 
@@ -57,14 +57,14 @@ describe("Medico Service", () => {
         });
 
         test("Si horaInicio es mayor a horaFin entonces lanza error", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], []);
+            const medico = new Medico("user1", "123", "Juan", [], [], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             await expect(medicoService.crearDisponibilidad(1, { diaSemana: "LUNES", horaInicio: "12:00", horaFin: "08:00" })).rejects.toThrow("Hora inicio debe ser menor a hora fin");
         });
 
         test("Si el horario se solapa con uno existente entonces lanza error", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [
-                { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [
+                { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn();
@@ -72,11 +72,11 @@ describe("Medico Service", () => {
         });
 
         test("Si no hay conflictos entonces agrega la disponibilidad al médico", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], []);
+            const medico = new Medico("user1", "123", "Juan", [], [], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockImplementation(m => Promise.resolve(m));
             const resultado = await medicoService.crearDisponibilidad(1, { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" });
-            expect(resultado.disponibilidades).toHaveLength(1);
+            expect(resultado.diaSemana).toBe("LUNES");
         });
     });
 
@@ -85,32 +85,32 @@ describe("Medico Service", () => {
     describe("editarDisponibilidad", () => {
         test("Si el médico no existe entonces lanza error", async () => {
             medicoService.MedicoRepository.findById = jest.fn().mockRejectedValue(new Error("Médico no encontrado"));
-            await expect(medicoService.editarDisponibilidad(99, 1, { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" })).rejects.toThrow("Médico no encontrado");
+            await expect(medicoService.editarDisponibilidad(99, "507f1f77bcf86cd799439011", { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" })).rejects.toThrow("Médico no encontrado");
         });
 
         test("Si la disponibilidad no existe entonces lanza error", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], []);
+            const medico = new Medico("user1", "123", "Juan", [], [], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
-            await expect(medicoService.editarDisponibilidad(1, 99, { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" })).rejects.toThrow("Disponibilidad no encontrada");
+            await expect(medicoService.editarDisponibilidad(1, "507f1f77bcf86cd799439099", { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" })).rejects.toThrow("Disponibilidad no encontrada");
         });
 
         test("Si el nuevo horario se solapa con otra disponibilidad entonces lanza error", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [
-                { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" },
-                { id: 2, diaSemana: "LUNES", horaInicio: "14:00", horaFin: "18:00" }
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [
+                { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" },
+                { _id: "507f1f77bcf86cd799439012", diaSemana: "LUNES", horaInicio: "14:00", horaFin: "18:00" }
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
-            await expect(medicoService.editarDisponibilidad(1, 1, { diaSemana: "LUNES", horaInicio: "13:00", horaFin: "17:00" })).rejects.toThrow("Horario ocupado para el médico en ese día y horario");
+            await expect(medicoService.editarDisponibilidad(1, "507f1f77bcf86cd799439011", { diaSemana: "LUNES", horaInicio: "13:00", horaFin: "17:00" })).rejects.toThrow("Horario ocupado para el médico en ese día y horario");
         });
 
         test("Si los datos son válidos entonces actualiza la disponibilidad", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [
-                { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [
+                { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" }
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockImplementation(m => Promise.resolve(m));
-            const resultado = await medicoService.editarDisponibilidad(1, 1, { diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
-            expect(resultado.disponibilidades[0]).toMatchObject({ diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
+            const resultado = await medicoService.editarDisponibilidad(1, "507f1f77bcf86cd799439011", { diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
+            expect(resultado).toMatchObject({ diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
         });
     });
 
@@ -119,19 +119,19 @@ describe("Medico Service", () => {
     describe("eliminarDisponibilidad", () => {
         test("Si el médico no existe entonces lanza error", async () => {
             medicoService.MedicoRepository.findById = jest.fn().mockRejectedValue(new Error("Médico no encontrado"));
-            await expect(medicoService.eliminarDisponibilidad(99, 1)).rejects.toThrow("Médico no encontrado");
+            await expect(medicoService.eliminarDisponibilidad(99, "507f1f77bcf86cd799439011")).rejects.toThrow("Médico no encontrado");
         });
 
         test("Si la disponibilidad existe entonces la elimina", async () => {
-            const medico = new Medico(1, "user1", "123", "Juan", [], [], [], [
-                { id: 1, diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" },
-                { id: 2, diaSemana: "MARTES", horaInicio: "10:00", horaFin: "15:00" }
+            const medico = new Medico("user1", "123", "Juan", [], [], [], [
+                { _id: "507f1f77bcf86cd799439011", diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" },
+                { _id: "507f1f77bcf86cd799439012", diaSemana: "MARTES", horaInicio: "10:00", horaFin: "15:00" }
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockResolvedValue({});
-            await medicoService.eliminarDisponibilidad(1, 1);
+            await medicoService.eliminarDisponibilidad(1, "507f1f77bcf86cd799439011");
             expect(medico.disponibilidades).toHaveLength(1);
-            expect(medico.disponibilidades[0].id).toBe(2);
+            expect(medico.disponibilidades[0]._id).toBe("507f1f77bcf86cd799439012");
         });
     });
 });

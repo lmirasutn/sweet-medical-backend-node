@@ -1,5 +1,7 @@
 import { MedicoRepository } from '../repositories/medico.repository.js';
+import { UsuarioRepository } from '../repositories/usuario.repository.js';
 import { Medico } from '../models/medico.model.js';
+import { Usuario } from '../models/usuario.model.js';
 import { DisponibilidadHoraria } from '../models/disponibilidadHoraria.model.js';
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
@@ -8,9 +10,11 @@ dayjs.extend(customParseFormat);
 
 export class MedicoService {
     constructor({
-        medicoRepository = MedicoRepository.instance()
+        medicoRepository = MedicoRepository.instance(),
+        usuarioRepository = UsuarioRepository.instance()
     } = {}) {
         this.MedicoRepository = medicoRepository;
+        this.UsuarioRepository = usuarioRepository;
     }
 
     static instance() {
@@ -30,7 +34,7 @@ export class MedicoService {
 
     async crear(datos) {
         const {
-            usuario,
+            usuario: { nombreUsuario, password },
             matricula,
             nombre,
             especialidades = [],
@@ -39,7 +43,14 @@ export class MedicoService {
             disponibilidades = []
         } = datos;
 
-        const medico = new Medico(usuario, matricula, nombre, especialidades, practicas, sedes, disponibilidades);
+        const usuarioExistente = await this.UsuarioRepository.findByNombreUsuario(nombreUsuario);
+        if (usuarioExistente) throw new Error('El nombreUsuario ya está en uso');
+
+        const medicoExistente = await this.MedicoRepository.findByMatricula(matricula);
+        if (medicoExistente) throw new Error('La matrícula ya está en uso');
+
+        const usuario = await this.UsuarioRepository.save(new Usuario(nombreUsuario, password));
+        const medico = new Medico(usuario._id, matricula, nombre, especialidades, practicas, sedes, disponibilidades);
         return await this.MedicoRepository.save(medico);
     }
 
@@ -72,7 +83,7 @@ export class MedicoService {
     async obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
 
-        const disponibilidad = medico.disponibilidades.find(d => d.id === idDisponibilidad);
+        const disponibilidad = medico.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
         if (!disponibilidad) throw new Error('Disponibilidad no encontrada');
 
         return disponibilidad;
@@ -90,27 +101,22 @@ export class MedicoService {
 
         if (tieneConflicto) throw new Error("Horario ocupado para el médico en ese día y horario");
 
-        const proximoId = medico.disponibilidades.length > 0
-            ? Math.max(...medico.disponibilidades.map(d => d.id)) + 1
-            : 1;
-
         const disponibilidadAGuardar = {
-            id: proximoId,
             diaSemana: nueva.diaSemana,
             horaInicio: nueva.horaDesde.format("HH:mm"),
             horaFin: nueva.horaHasta.format("HH:mm")
         };
 
         medico.disponibilidades.push(disponibilidadAGuardar);
-        await this.MedicoRepository.save(medico);
+        const medicoActualizado = await this.MedicoRepository.save(medico);
 
-        return medico;
+        return medicoActualizado.disponibilidades[medicoActualizado.disponibilidades.length - 1];
     }
 
     async editarDisponibilidad(medicoId, idDisponibilidad, nuevaDisponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
 
-        const disponibilidadActual = medico.disponibilidades.find(d => d.id === idDisponibilidad);
+        const disponibilidadActual = medico.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
         if (!disponibilidadActual) throw new Error('Disponibilidad no encontrada');
 
         const nueva = new DisponibilidadHoraria(
@@ -120,7 +126,7 @@ export class MedicoService {
         );
 
         const existeConflicto = medico.disponibilidades
-            .filter(d => d.id !== idDisponibilidad)
+            .filter(d => d._id.toString() !== idDisponibilidad)
             .some(d => {
                 const existente = new DisponibilidadHoraria(d.diaSemana, d.horaInicio, d.horaFin);
                 return nueva.seSolapa(existente);
@@ -129,9 +135,9 @@ export class MedicoService {
         if (existeConflicto) throw new Error("Horario ocupado para el médico en ese día y horario");
 
         medico.disponibilidades = medico.disponibilidades.map(d => {
-            if (d.id === idDisponibilidad) {
+            if (d._id.toString() === idDisponibilidad) {
                 return {
-                    id: d.id,
+                    _id: d._id,
                     diaSemana: nueva.diaSemana,
                     horaInicio: nueva.horaDesde.format("HH:mm"),
                     horaFin: nueva.horaHasta.format("HH:mm")
@@ -140,13 +146,15 @@ export class MedicoService {
             return d;
         });
 
-        await this.MedicoRepository.save(medico);
-        return medico;
+        const medicoActualizado = await this.MedicoRepository.save(medico);
+        return medicoActualizado.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
     }
 
     async eliminarDisponibilidad(medicoId, idDisponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
-        medico.eliminarDisponibilidad(idDisponibilidad);
+        const existia = medico.disponibilidades.some(d => d._id.toString() === idDisponibilidad);
+        if (!existia) throw new Error('Disponibilidad no encontrada');
+        medico.disponibilidades = medico.disponibilidades.filter(d => d._id.toString() !== idDisponibilidad);
         await this.MedicoRepository.save(medico);
     }
 }
