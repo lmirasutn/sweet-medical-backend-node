@@ -1,5 +1,7 @@
 import { MedicoRepository } from '../repositories/medico.repository.js';
 import { UsuarioRepository } from '../repositories/usuario.repository.js';
+import { EspecialidadRepository } from '../repositories/especialidad.repository.js';
+import { PracticaRepository } from '../repositories/practica.repository.js';
 import { Medico } from '../models/medico.model.js';
 import { Usuario } from '../models/usuario.model.js';
 import { DisponibilidadHoraria } from '../models/disponibilidadHoraria.model.js';
@@ -11,10 +13,14 @@ dayjs.extend(customParseFormat);
 export class MedicoService {
     constructor({
         medicoRepository = MedicoRepository.instance(),
-        usuarioRepository = UsuarioRepository.instance()
+        usuarioRepository = UsuarioRepository.instance(),
+        especialidadRepository = EspecialidadRepository.instance(),
+        practicaRepository = PracticaRepository.instance()
     } = {}) {
         this.MedicoRepository = medicoRepository;
         this.UsuarioRepository = usuarioRepository;
+        this.EspecialidadRepository = especialidadRepository;
+        this.PracticaRepository = practicaRepository;
     }
 
     static instance() {
@@ -34,7 +40,8 @@ export class MedicoService {
 
     async crear(datos) {
         const {
-            usuario: { nombreUsuario, password },
+            nombreUsuario,
+            password,
             matricula,
             nombre,
             especialidades = [],
@@ -148,6 +155,42 @@ export class MedicoService {
 
         const medicoActualizado = await this.MedicoRepository.save(medico);
         return medicoActualizado.disponibilidades.find(d => d._id.toString() === idDisponibilidad);
+    }
+
+    // ── Gestión de Servicios ──────────────────────────────────────────────────
+
+    async agregarEspecialidad(medicoId, especialidadId) {
+        const medico = await this.MedicoRepository.findById(medicoId);
+        await this.EspecialidadRepository.findById(especialidadId);
+        const yaExiste = medico.especialidades.some(e => e._id.toString() === especialidadId);
+        if (yaExiste) throw new Error('El médico ya tiene esa especialidad');
+        medico.especialidades.push(especialidadId);
+        return await this.MedicoRepository.save(medico);
+    }
+
+    async eliminarEspecialidad(medicoId, especialidadId) {
+        const medico = await this.MedicoRepository.findById(medicoId);
+        const existia = medico.especialidades.some(e => e._id.toString() === especialidadId);
+        if (!existia) throw new Error('El médico no tiene esa especialidad');
+        medico.especialidades = medico.especialidades.filter(e => e._id.toString() !== especialidadId);
+        await this.MedicoRepository.save(medico);
+    }
+
+    async agregarPractica(medicoId, practicaId) {
+        const medico = await this.MedicoRepository.findById(medicoId);
+        await this.PracticaRepository.findById(practicaId);
+        const yaExiste = medico.practicas.some(p => p._id.toString() === practicaId);
+        if (yaExiste) throw new Error('El médico ya tiene esa práctica');
+        medico.practicas.push(practicaId);
+        return await this.MedicoRepository.save(medico);
+    }
+
+    async eliminarPractica(medicoId, practicaId) {
+        const medico = await this.MedicoRepository.findById(medicoId);
+        const existia = medico.practicas.some(p => p._id.toString() === practicaId);
+        if (!existia) throw new Error('El médico no tiene esa práctica');
+        medico.practicas = medico.practicas.filter(p => p._id.toString() !== practicaId);
+        await this.MedicoRepository.save(medico);
     }
 
     async eliminarDisponibilidad(medicoId, idDisponibilidad) {

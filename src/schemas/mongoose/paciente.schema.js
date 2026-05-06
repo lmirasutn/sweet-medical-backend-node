@@ -16,11 +16,12 @@ const pacienteSchema = new mongoose.Schema ({
         required: true
     },
     obraSocial: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'ObraSocial',
         required: true
     },
     plan: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
         required: true
     },
     createdAt: {

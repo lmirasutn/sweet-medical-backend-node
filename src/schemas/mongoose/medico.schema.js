@@ -16,17 +16,8 @@ const medicoSchema = new mongoose.Schema ({
         type: String,
         required: true
     },
-    especialidades: [{
-        nombre: String,
-        duracionTurnoEnMins: Number,
-        costoConsulta: Number
-    }],
-    practicas: [{
-        codigo: String,
-        nombre: String,
-        duracionTurnoEnMins: Number,
-        costo: Number
-    }],
+    especialidades: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Especialidad' }],
+    practicas: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Practica' }],
     sedes: [{
         nombre: String,
         direccion: String

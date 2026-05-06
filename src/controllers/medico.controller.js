@@ -118,4 +118,48 @@ export class MedicoController {
             res.status(400).json({ error: error.message });
         }
     }
+
+    // ── Gestión de Servicios ──────────────────────────────────────────────────
+
+    async agregarEspecialidad(req, res) {
+        const { medicoId } = req.params;
+        const { especialidadId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarEspecialidad(medicoId, especialidadId);
+            res.status(200).json(medico);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async eliminarEspecialidad(req, res) {
+        const { medicoId, especialidadId } = req.params;
+        try {
+            await this.MedicoService.eliminarEspecialidad(medicoId, especialidadId);
+            res.status(200).json({ message: 'Especialidad eliminada del médico correctamente' });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async agregarPractica(req, res) {
+        const { medicoId } = req.params;
+        const { practicaId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarPractica(medicoId, practicaId);
+            res.status(200).json(medico);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async eliminarPractica(req, res) {
+        const { medicoId, practicaId } = req.params;
+        try {
+            await this.MedicoService.eliminarPractica(medicoId, practicaId);
+            res.status(200).json({ message: 'Práctica eliminada del médico correctamente' });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
 }
