@@ -1,10 +1,13 @@
 import { PacienteService } from '../services/paciente.service.js';
+import { TurnoService } from '../services/turno.service.js';
 
 export class PacienteController {
     constructor({
-        pacienteService = PacienteService.instance()
+        pacienteService = PacienteService.instance(),
+        turnoService = TurnoService.instance()
     } = {}) {
         this.PacienteService = pacienteService;
+        this.turnoService = turnoService;
     }
 
     async obtenerTodos(req, res) {
@@ -52,6 +55,16 @@ export class PacienteController {
             res.status(200).json({ message: 'Paciente eliminado correctamente' });
         } catch (error) {
             res.status(404).json({ error: error.message });
+        }
+    }
+
+    async obtenerHistorialTurnos(req, res) {
+        const { pacienteId } = req.params;
+        try {
+            const turnos = await this.turnoService.historialPorPaciente(pacienteId);
+            res.status(200).json(turnos);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
         }
     }
 }

@@ -1,11 +1,14 @@
 import { MedicoService } from "../services/medico.service.js";
+import { TurnoService } from "../services/turno.service.js";
 
 export class MedicoController {
 
     constructor({
-        medicoService = MedicoService.instance()
+        medicoService = MedicoService.instance(),
+        turnoService = TurnoService.instance()
     } = {}) {
         this.MedicoService = medicoService;
+        this.turnoService = turnoService;
     }
 
     // ── CRUD Médicos ──────────────────────────────────────────────────────────
@@ -160,6 +163,16 @@ export class MedicoController {
             res.status(200).json({ message: 'Práctica eliminada del médico correctamente' });
         } catch (error) {
             res.status(400).json({ error: error.message });
+        }
+    }
+
+    async obtenerHistorialTurnos(req, res) {
+        const { medicoId } = req.params;
+        try {
+            const turnos = await this.turnoService.historialPorMedico(medicoId);
+            res.status(200).json(turnos);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
         }
     }
 }

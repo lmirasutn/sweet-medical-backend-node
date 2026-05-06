@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const turnoSchema = z.object({
   medicoId: z.string().min(1),
-  paciente: z.string().min(1),
+  pacienteId: z.string().min(1),
   fechaHora: z.string().min(1),
-  sede: z.string().min(1),
-  practica: z.string().min(1),
+  sedeId: z.string().min(1),
+  practicaId: z.string().min(1),
 });

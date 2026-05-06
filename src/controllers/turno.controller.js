@@ -13,9 +13,9 @@ export class TurnoController {
     }
 
     async altaTurno(req, res) {
-        const { medicoId, paciente, fechaHora, sede, practica } = req.body;
+        const { medicoId, pacienteId, fechaHora, sedeId, practicaId } = req.body;
         try {
-            const turnoCreado = await this.turnoService.altaTurno(medicoId, paciente, fechaHora, sede, practica);
+            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora, sedeId, practicaId);
             res.status(201).json({ turno: turnoCreado });
         } catch (error) {
             if (error.message === "Médico no encontrado") {

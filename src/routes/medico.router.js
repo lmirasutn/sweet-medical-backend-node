@@ -70,4 +70,8 @@ router.delete("/:medicoId/practicas/:practicaId", (req, res) =>
   medicoController.eliminarPractica(req, res)
 );
 
+router.get("/:medicoId/turnos", (req, res) =>
+  medicoController.obtenerHistorialTurnos(req, res)
+);
+
 export default router;

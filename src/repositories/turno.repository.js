@@ -33,6 +33,14 @@ export class TurnoRepository {
         });
     }
 
+    async findByPaciente(pacienteId) {
+        return await TurnoModel.find({ paciente: pacienteId }).sort({ fechaHora: -1 });
+    }
+
+    async findByMedico(medicoId) {
+        return await TurnoModel.find({ medico: medicoId }).sort({ fechaHora: -1 });
+    }
+
     static instance() {
         this._instance ||= new this();
         return this._instance;

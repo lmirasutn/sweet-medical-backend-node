@@ -10,9 +10,8 @@ export class PacienteRepository {
     async save(paciente) {
         if(!paciente._id) {
             const nuevoPaciente = new PacienteModel(paciente);
-            return await (await nuevoPaciente.save())
-                .populate('usuario', '-password')
-                .populate('obraSocial');
+            const saved = await nuevoPaciente.save();
+            return await saved.populate([{ path: 'usuario', select: '-password' }, { path: 'obraSocial' }]);
         } else {
             return await PacienteModel.findByIdAndUpdate(paciente._id, paciente, { returnDocument: 'after' })
                 .populate('usuario', '-password')
