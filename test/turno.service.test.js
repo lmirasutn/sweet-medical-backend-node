@@ -83,22 +83,55 @@ describe("Turno Service", () => {
         })
     })
 
-    describe('bajaTurno', () => {
+    describe('cancelarPorPaciente', () => {
         test('Si el turno no existe entonces devuelve error', async () => {
-            turnoService.turnoRepository.findById = jest.fn().mockRejectedValue(new Error("Turno no encontrado")); // Mockear el repository para que findById rechace con error
-            await expect(turnoService.bajaTurno(1, "No llego al turno")).rejects.toThrow("Turno no encontrado"); //El mensaje de error debe coincidir con el del service: turno.service.js
+            turnoService.turnoRepository.findById = jest.fn().mockRejectedValue(new Error("Turno no encontrado"));
+            await expect(turnoService.cancelarPorPaciente("turnoId", "pacienteId", "motivo")).rejects.toThrow("Turno no encontrado");
         })
-        test('Turno con fecha en menos de anticipación entonces no se puede cancelar', async () => {
-            const fechaHora = dayjs().add(30, 'minute').toDate(); // Fecha dentro de 30 minutos (menos de 1 hora)
-            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0)); // Mockear un turno con esa fecha
-            await expect(turnoService.bajaTurno(1, "No llego al turno")).rejects.toThrow("No se puede cancelar el turno con menos de 1 hora de anticipación"); //El mensaje de error debe coincidir con el del service: turno.service.js
+        test('Si el paciente no pertenece al turno entonces devuelve error', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
+            await expect(turnoService.cancelarPorPaciente("turnoId", "otroId", "motivo")).rejects.toThrow("El paciente no pertenece a este turno");
         })
-        test('Turno con mas de una hora de anticipación entonces se puede cancelar', async () => {
-            const fechaHora = dayjs().add(90, 'minute').toDate();
-            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(new Turno(null, null, fechaHora, null, null, EstadoTurno.CONFIRMADO, [], 0));
+        test('Turno con menos de 1 hora de anticipación no se puede cancelar', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(30, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
+            await expect(turnoService.cancelarPorPaciente("turnoId", "pacienteId", "motivo")).rejects.toThrow("No se puede cancelar el turno con menos de 1 hora de anticipación");
+        })
+        test('Cancelación exitosa notifica al médico', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
             turnoService.turnoRepository.save = jest.fn().mockResolvedValue({});
-            const turno = await turnoService.bajaTurno(1, "No llego al turno");
-            expect(turno.estado).toBe(EstadoTurno.CANCELADO);
+            turnoService.notificacionRepository.create = jest.fn().mockResolvedValue({});
+            const result = await turnoService.cancelarPorPaciente("turnoId", "pacienteId", "motivo");
+            expect(result.estado).toBe(EstadoTurno.CANCELADO);
+            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "medicoId" }));
+        })
+    })
+
+    describe('cancelarPorMedico', () => {
+        test('Si el turno no existe entonces devuelve error', async () => {
+            turnoService.turnoRepository.findById = jest.fn().mockRejectedValue(new Error("Turno no encontrado"));
+            await expect(turnoService.cancelarPorMedico("turnoId", "medicoId", "motivo")).rejects.toThrow("Turno no encontrado");
+        })
+        test('Si el médico no pertenece al turno entonces devuelve error', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
+            await expect(turnoService.cancelarPorMedico("turnoId", "otroId", "motivo")).rejects.toThrow("El médico no pertenece a este turno");
+        })
+        test('Turno con menos de 1 hora de anticipación no se puede cancelar', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(30, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
+            await expect(turnoService.cancelarPorMedico("turnoId", "medicoId", "motivo")).rejects.toThrow("No se puede cancelar el turno con menos de 1 hora de anticipación");
+        })
+        test('Cancelación exitosa notifica al paciente', async () => {
+            const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
+            turnoService.turnoRepository.save = jest.fn().mockResolvedValue({});
+            turnoService.notificacionRepository.create = jest.fn().mockResolvedValue({});
+            const result = await turnoService.cancelarPorMedico("turnoId", "medicoId", "motivo");
+            expect(result.estado).toBe(EstadoTurno.CANCELADO);
+            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "pacienteId" }));
         })
     })
 })
