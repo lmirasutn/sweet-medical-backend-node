@@ -2,15 +2,21 @@ import PacienteModel from "../models/mongoose/paciente.model.js"
 
 export class PacienteRepository {
     async findAll() {
-        return await PacienteModel.find(); //traemos a todos los pacientes
+        return await PacienteModel.find()
+            .populate('usuario', '-password')
+            .populate('obraSocial');
     }
 
     async save(paciente) {
-        if(!paciente._id) { //si es nuevo, crea. si existe, actualiza
+        if(!paciente._id) {
             const nuevoPaciente = new PacienteModel(paciente);
-            return await nuevoPaciente.save();
+            return await (await nuevoPaciente.save())
+                .populate('usuario', '-password')
+                .populate('obraSocial');
         } else {
-            return await PacienteModel.findByIdAndUpdate(paciente._id, paciente, { returnDocument: 'after' });
+            return await PacienteModel.findByIdAndUpdate(paciente._id, paciente, { returnDocument: 'after' })
+                .populate('usuario', '-password')
+                .populate('obraSocial');
         }
     }
 
@@ -20,9 +26,15 @@ export class PacienteRepository {
     }
 
     async findById(id) {
-        const paciente = await PacienteModel.findById(id);
+        const paciente = await PacienteModel.findById(id)
+            .populate('usuario', '-password')
+            .populate('obraSocial');
         if (!paciente) throw new Error('Paciente no encontrado');
         return paciente;
+    }
+
+    async findByDni(dni) {
+        return await PacienteModel.findOne({ dni });
     }
 
     async deleteById(id) {
