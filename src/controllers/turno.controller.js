@@ -35,13 +35,27 @@ export class TurnoController {
 
     Sin try catch esos errores harían caer la aplicación. Con try catch los atrapás y los convertís en respuestas HTTP con el código correspondiente.
     */
-    async bajaTurno(req, res) {
-        const { id } = req.params;
-        const { motivo } = req.body ?? {};
-
+    async cancelarPorPaciente(req, res) {
+        const { turnoId } = req.params;
+        const { pacienteId, motivo } = req.body ?? {};
         try {
-            const turnoActualizado = await this.turnoService.bajaTurno(id, motivo);
-            res.status(200).json({ turno: turnoActualizado });
+            const turno = await this.turnoService.cancelarPorPaciente(turnoId, pacienteId, motivo);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async cancelarPorMedico(req, res) {
+        const { turnoId } = req.params;
+        const { medicoId, motivo } = req.body ?? {};
+        try {
+            const turno = await this.turnoService.cancelarPorMedico(turnoId, medicoId, motivo);
+            res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
                 res.status(404).json({ error: error.message });

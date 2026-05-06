@@ -12,13 +12,15 @@ Para la baja de turno:
 import { EstadoTurno } from "../enums/estadoTurno.enum.js";
 import { TurnoRepository } from "../repositories/turno.repository.js";
 import { MedicoRepository } from "../repositories/medico.repository.js";
+import { NotificacionRepository } from "../repositories/notificacion.repository.js";
 import { Turno } from "../models/turno.model.js";
 import dayjs from "dayjs";
 
 export class TurnoService {
-    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance() } = {}) {
+    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance(), notificacionRepository = NotificacionRepository.instance() } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoRepository = medicoRepository;
+        this.notificacionRepository = notificacionRepository;
     }
 
     /* 
@@ -75,16 +77,39 @@ export class TurnoService {
         );
     }
 
-    async bajaTurno(id, motivo) {
-        const turno = await this.turnoRepository.findById(id);
-        if (!turno.puedeSerCancelado()) {
+    async cancelarPorPaciente(turnoId, pacienteId, motivo) {
+        const turno = await this.turnoRepository.findById(turnoId);
+        if (turno.paciente.toString() !== pacienteId) throw new Error("El paciente no pertenece a este turno");
+        await this.#cancelar(turno, motivo);
+        await this.notificacionRepository.create({
+            destinatario: turno.medico,
+            remitente: turno.paciente,
+            mensaje: `El paciente canceló el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}. Motivo: ${motivo ?? "sin motivo"}`,
+            fechaHoraCreacion: new Date()
+        });
+        return turno;
+    }
+
+    async cancelarPorMedico(turnoId, medicoId, motivo) {
+        const turno = await this.turnoRepository.findById(turnoId);
+        if (turno.medico.toString() !== medicoId) throw new Error("El médico no pertenece a este turno");
+        await this.#cancelar(turno, motivo);
+        await this.notificacionRepository.create({
+            destinatario: turno.paciente,
+            remitente: turno.medico,
+            mensaje: `El médico canceló el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}. Motivo: ${motivo ?? "sin motivo"}`,
+            fechaHoraCreacion: new Date()
+        });
+        return turno;
+    }
+
+    async #cancelar(turno, motivo) {
+        if (dayjs(turno.fechaHora).diff(dayjs(), 'minute') <= 60) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }
-
-        turno.actualizarEstado(EstadoTurno.CANCELADO, null, motivo); //El motivo viene del controller. Especificamente en el body (json)
-
+        turno.estado = EstadoTurno.CANCELADO;
+        turno.historialEstados?.push({ fechaHoraIngreso: new Date(), estado: EstadoTurno.CANCELADO, motivo });
         await this.turnoRepository.save(turno);
-        return turno;
     }
 
 }

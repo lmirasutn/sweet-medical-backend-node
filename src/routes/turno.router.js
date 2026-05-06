@@ -10,6 +10,7 @@ router.post("/",
   validarSchema(turnoSchema),
   (req, res) => turnoController.altaTurno(req, res)
 );
-router.delete("/:id", (req, res) => turnoController.bajaTurno(req, res));
+router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPaciente(req, res));
+router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedico(req, res));
 
 export default router;
