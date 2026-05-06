@@ -393,6 +393,24 @@
 					}
 				},
 				{
+					"name": "Historial de Turnos del Médico",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/medicos/:medicoId/turnos",
+							"host": ["{{baseUrl}}"],
+							"path": ["medicos", ":medicoId", "turnos"],
+							"variable": [
+								{
+									"key": "medicoId",
+									"value": "<_id del médico>"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "Agregar Especialidad al Médico",
 					"request": {
 						"method": "POST",
@@ -686,6 +704,24 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Historial de Turnos del Paciente",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/pacientes/:pacienteId/turnos",
+							"host": ["{{baseUrl}}"],
+							"path": ["pacientes", ":pacienteId", "turnos"],
+							"variable": [
+								{
+									"key": "pacienteId",
+									"value": "<_id del paciente>"
+								}
+							]
+						}
+					}
 				}
 			]
 		},
@@ -710,24 +746,47 @@
 					}
 				},
 				{
-					"name": "Baja de Turno",
+					"name": "Cancelar Turno (Paciente)",
 					"request": {
 						"method": "DELETE",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
 						"url": {
-							"raw": "{{baseUrl}}/turnos/:id",
+							"raw": "{{baseUrl}}/turnos/:turnoId/paciente",
 							"host": ["{{baseUrl}}"],
-							"path": ["turnos", ":id"],
+							"path": ["turnos", ":turnoId", "paciente"],
 							"variable": [
 								{
-									"key": "id",
+									"key": "turnoId",
 									"value": "<_id del turno>"
 								}
 							]
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"motivo\": \"No puedo asistir\"\n}",
+							"raw": "{\n    \"pacienteId\": \"<_id del paciente>\",\n    \"motivo\": \"No puedo asistir\"\n}",
+							"options": { "raw": { "language": "json" } }
+						}
+					}
+				},
+				{
+					"name": "Cancelar Turno (Médico)",
+					"request": {
+						"method": "DELETE",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/turnos/:turnoId/medico",
+							"host": ["{{baseUrl}}"],
+							"path": ["turnos", ":turnoId", "medico"],
+							"variable": [
+								{
+									"key": "turnoId",
+									"value": "<_id del turno>"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"medicoId\": \"<_id del médico>\",\n    \"motivo\": \"Emergencia médica\"\n}",
 							"options": { "raw": { "language": "json" } }
 						}
 					}

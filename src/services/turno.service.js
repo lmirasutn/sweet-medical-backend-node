@@ -51,9 +51,9 @@ export class TurnoService {
         return this._instance;
     }
 
-    async altaTurno(medicoId, paciente, fechaHora, sede, practica) {
+    async altaTurno(medicoId, pacienteId, fechaHora, sedeId, practicaId) {
         const medico = await this.medicoRepository.findById(medicoId);
-                
+
         const fecha = dayjs(fechaHora);
         if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
 
@@ -62,7 +62,7 @@ export class TurnoService {
         const turnoExistente = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
         if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
 
-        const nuevoTurno = new Turno(medico, paciente, new Date(fechaHora), sede, practica, EstadoTurno.RESERVADO, [], 0);
+        const nuevoTurno = new Turno(medicoId, pacienteId, new Date(fechaHora), sedeId, practicaId, EstadoTurno.RESERVADO, [], 0);
         return await this.turnoRepository.create(nuevoTurno);
     }
 
@@ -75,6 +75,14 @@ export class TurnoService {
             d.horaInicio <= hora &&
             d.horaFin > hora
         );
+    }
+
+    async historialPorPaciente(pacienteId) {
+        return await this.turnoRepository.findByPaciente(pacienteId);
+    }
+
+    async historialPorMedico(medicoId) {
+        return await this.turnoRepository.findByMedico(medicoId);
     }
 
     async cancelarPorPaciente(turnoId, pacienteId, motivo) {
@@ -104,6 +112,9 @@ export class TurnoService {
     }
 
     async #cancelar(turno, motivo) {
+        if (turno.estado === EstadoTurno.CANCELADO) {
+            throw new Error("El turno ya se encuentra cancelado");
+        }
         if (dayjs(turno.fechaHora).diff(dayjs(), 'minute') <= 60) {
             throw new Error("No se puede cancelar el turno con menos de 1 hora de anticipación");
         }

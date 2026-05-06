@@ -24,4 +24,8 @@ router.delete('/:pacienteId', (req, res) =>
     pacienteController.eliminar(req, res)
 );
 
+router.get('/:pacienteId/turnos', (req, res) =>
+    pacienteController.obtenerHistorialTurnos(req, res)
+);
+
 export default router;
