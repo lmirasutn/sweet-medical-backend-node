@@ -52,4 +52,22 @@ router.delete("/:medicoId/disponibilidades/:disponibilidadId", (req, res) =>
   medicoController.eliminarDisponibilidad(req, res)
 );
 
+// ── Gestión de Servicios ──────────────────────────────────────────────────────
+
+router.post("/:medicoId/especialidades", (req, res) =>
+  medicoController.agregarEspecialidad(req, res)
+);
+
+router.delete("/:medicoId/especialidades/:especialidadId", (req, res) =>
+  medicoController.eliminarEspecialidad(req, res)
+);
+
+router.post("/:medicoId/practicas", (req, res) =>
+  medicoController.agregarPractica(req, res)
+);
+
+router.delete("/:medicoId/practicas/:practicaId", (req, res) =>
+  medicoController.eliminarPractica(req, res)
+);
+
 export default router;
