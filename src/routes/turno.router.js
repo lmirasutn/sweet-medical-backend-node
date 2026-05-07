@@ -12,5 +12,5 @@ router.post("/",
 );
 router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPaciente(req, res));
 router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedico(req, res));
-
+router.get("/buscar/:pacienteId", (req, res) => turnoController.buscarTurnosConCobertura(req, res));
 export default router;

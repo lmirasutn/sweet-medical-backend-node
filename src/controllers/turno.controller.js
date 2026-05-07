@@ -1,4 +1,6 @@
 import { TurnoService } from "../services/turno.service.js";
+import { BusquedaTurnoService } from "../services/busquedaTurno.service.js";
+import { buscarTurnosSchema } from "../schemas/validation/busquedaTurno.schema.js";
 /*
 req y res son objetos de Express:
 
@@ -8,8 +10,9 @@ El flujo correcto es:
 cliente → request → controller → llama al service → devuelve resultado → controller → response → cliente
 */
 export class TurnoController {
-    constructor({ turnoService = TurnoService.instance() } = {}) {
+    constructor({ turnoService = TurnoService.instance(), busquedaTurnoService = BusquedaTurnoService.instance() } = {}) {
         this.turnoService = turnoService;
+        this.busquedaTurnoService = busquedaTurnoService;
     }
 
     async altaTurno(req, res) {
@@ -62,6 +65,17 @@ export class TurnoController {
             } else {
                 res.status(400).json({ error: error.message });
             }
+        }
+    }
+
+    async buscarTurnosConCobertura(req, res) {
+        try {
+            const { pacienteId } = req.params;
+            const filtros = buscarTurnosSchema.parse(req.query);
+            const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, filtros);
+            res.status(200).json(resultado);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
         }
     }
 }

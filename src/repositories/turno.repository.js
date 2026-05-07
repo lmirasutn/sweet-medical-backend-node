@@ -51,5 +51,106 @@ export class TurnoRepository {
         if (!turno) throw new Error('Turno no encontrado');
         return turno;
     }
+
+
+ async buscarTurnosDisponibles(filtros = {}) {
+
+        const query = {
+            estado: EstadoTurno.DISPONIBLE
+        };
+
+        // ======================
+        // FILTROS
+        // ======================
+
+        if (filtros.medicoId) {
+            query.medico = filtros.medicoId;
+        }
+
+        if (filtros.especialidadId) {
+            query.especialidad = filtros.especialidadId;
+        }
+
+        if (filtros.practicaId) {
+            query.practica = filtros.practicaId;
+        }
+
+        if (filtros.sedeId) {
+            query.sede = filtros.sedeId;
+        }
+
+        // ======================
+        // FECHAS
+        // ======================
+
+        if (filtros.fechaDesde || filtros.fechaHasta) {
+
+            query.fechaHora = {};
+
+            if (filtros.fechaDesde) {
+                query.fechaHora.$gte =
+                    new Date(filtros.fechaDesde);
+            }
+
+            if (filtros.fechaHasta) {
+                query.fechaHora.$lte =
+                    new Date(filtros.fechaHasta);
+            }
+        }
+
+        // ======================
+        // PAGINACION
+        // ======================
+
+        const page = Number(filtros.page) || 1;
+        const limit = Number(filtros.limit) || 10;
+
+        const skip = (page - 1) * limit;
+
+        // ======================
+        // SORT
+        // ======================
+
+        const sortField = filtros.sortBy || 'fechaHora';
+
+        const sortDirection =
+            filtros.sortOrder === 'desc'
+                ? -1
+                : 1;
+
+        const sort = {
+            [sortField]: sortDirection
+        };
+
+        // ======================
+        // QUERY
+        // ======================
+
+        const [turnos, total] = await Promise.all([
+
+            TurnoModel.find(query)
+
+            .populate('medico')
+            .populate('sede')
+            .populate('practica')
+
+            .sort({
+                [sortField]: sortDirection
+            })
+
+            .skip(skip)
+            .limit(limit),
+
+            TurnoModel.countDocuments(query)
+        ]);
+
+        return {
+            turnos,
+            total,
+            pagina: page,
+            paginas: Math.ceil(total / limit)
+        };
+    }
 }
+
 

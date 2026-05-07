@@ -23,14 +23,21 @@ export class PacienteRepository {
         this._instance ||= new this();
         return this._instance;
     }
+async findById(id) {
+    const pacienteTest = await PacienteModel.findById("69fb5f206bc22449e63938e8");
 
-    async findById(id) {
-        const paciente = await PacienteModel.findById(id)
-            .populate('usuario', '-password')
-            .populate('obraSocial');
-        if (!paciente) throw new Error('Paciente no encontrado');
-        return paciente;
+    console.log("Paciente encontrado:", pacienteTest);
+
+    const paciente = await PacienteModel.findById(id)
+        .populate('usuario', '-password')
+        .populate('obraSocial');
+
+    if (!paciente) {
+        throw new Error('Paciente no encontrado');
     }
+
+    return paciente;
+}
 
     async findByDni(dni) {
         return await PacienteModel.findOne({ dni });
