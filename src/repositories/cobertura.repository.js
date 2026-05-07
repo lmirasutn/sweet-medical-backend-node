@@ -6,20 +6,30 @@ export class CoberturaRepository {
         return await CoberturaModel.findOne({ 
             obraSocial, 
             plan 
-        });
+        })
+            .populate('practicas.practica')
+            .populate('especialidades.especialidad');
     }
 
     async findAll() {
-        return await CoberturaModel.find();
+        return await CoberturaModel.find()
+            .populate('practicas.practica')
+            .populate('especialidades.especialidad');
     }
 
     async save(cobertura) {
         const coberturaDoc = new CoberturaModel(cobertura);
-        return await coberturaDoc.save();
+        const saved = await coberturaDoc.save();
+        return await saved.populate([
+            { path: 'practicas.practica' },
+            { path: 'especialidades.especialidad' }
+        ]);
     }
 
     async findById(id) {
-        const cobertura = await CoberturaModel.findById(id);
+        const cobertura = await CoberturaModel.findById(id)
+            .populate('practicas.practica')
+            .populate('especialidades.especialidad');
         if (!cobertura) throw new Error('Cobertura no encontrada');
         return cobertura;
     }

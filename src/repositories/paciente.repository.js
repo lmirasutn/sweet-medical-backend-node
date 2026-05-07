@@ -24,10 +24,6 @@ export class PacienteRepository {
         return this._instance;
     }
 async findById(id) {
-    const pacienteTest = await PacienteModel.findById("69fb5f206bc22449e63938e8");
-
-    console.log("Paciente encontrado:", pacienteTest);
-
     const paciente = await PacienteModel.findById(id)
         .populate('usuario', '-password')
         .populate('obraSocial');

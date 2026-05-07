@@ -11,6 +11,10 @@ const coberturaSchema = new mongoose.Schema({
         required: true
     },
     especialidades: [{
+        especialidad: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Especialidad'
+        },
         nombre: String,
         nivelCobertura: {
             type: String,
@@ -24,6 +28,10 @@ const coberturaSchema = new mongoose.Schema({
         }
     }],
     practicas: [{
+        practica: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Practica'
+        },
         codigo: String,
         nombre: String,
         nivelCobertura: {

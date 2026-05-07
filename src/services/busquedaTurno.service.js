@@ -2,6 +2,7 @@ import { TurnoRepository } from '../repositories/turno.repository.js';
 import { CoberturaRepository } from '../repositories/cobertura.repository.js';
 import { PacienteRepository } from '../repositories/paciente.repository.js';
 import { MedicoRepository } from '../repositories/medico.repository.js';
+import { ObraSocialRepository } from '../repositories/obraSocial.repository.js';
 import { nivelCobertura } from '../enums/nivelCobertura.enum.js';
 
 export class BusquedaTurnoService {
@@ -10,13 +11,15 @@ export class BusquedaTurnoService {
         turnoRepository = TurnoRepository.instance(),
         coberturaRepository = CoberturaRepository.instance(),
         pacienteRepository = PacienteRepository.instance(),
-        medicoRepository = MedicoRepository.instance()
+        medicoRepository = MedicoRepository.instance(),
+        obraSocialRepository = ObraSocialRepository.instance()
     } = {}) {
 
         this.turnoRepository = turnoRepository;
         this.coberturaRepository = coberturaRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
+        this.obraSocialRepository = obraSocialRepository;
     }
 
     static instance() {
@@ -29,14 +32,15 @@ export class BusquedaTurnoService {
         try {
 
             if (!pacienteId || typeof pacienteId !== 'string') {
-                throw new Error('ID de paciente inválido o no proporcionado');
+                throw new Error(
+                    'ID de paciente inválido o no proporcionado'
+                );
             }
 
             console.log(
                 `Buscando turnos para paciente: ${pacienteId}`,
                 filtros
             );
-
 
             const paciente =
                 await this.pacienteRepository.findById(
@@ -53,7 +57,31 @@ export class BusquedaTurnoService {
                 `Paciente encontrado: ${paciente.nombre}`
             );
 
+            const stringId = value => {
+                if (value == null) return null;
+                if (typeof value === 'string') return value;
+                if (value?.toHexString && typeof value.toHexString === 'function') {
+                    return value.toHexString();
+                }
+                if (typeof value === 'object') {
+                    if (value._id != null && value._id !== value) return stringId(value._id);
+                    if (value.id != null && value.id !== value) return stringId(value.id);
+                    if (value.$oid != null && value.$oid !== value) return stringId(value.$oid);
+                }
+                if (typeof value.toString === 'function') {
+                    const str = value.toString();
+                    return str === '[object Object]' ? null : str;
+                }
+                return null;
+            };
 
+            const obraSocialId = stringId(paciente.obraSocial);
+
+            const obraSocial = obraSocialId
+                ? await this.obraSocialRepository.findById(obraSocialId)
+                : null;
+            console.log(obraSocial ? `Obra social encontrada: ${obraSocial}` : 'Paciente sin obra social');
+           
             const resultadoBusqueda =
                 await this.turnoRepository
                     .buscarTurnosDisponibles(filtros);
@@ -62,28 +90,69 @@ export class BusquedaTurnoService {
                 `Encontrados ${resultadoBusqueda.total} turnos`
             );
 
-            // =========================
-            // SIN RESULTADOS
-            // =========================
+            const pacientePlanId = stringId(paciente.plan);
+            console.log(pacientePlanId);
+            const planPaciente =
+                obraSocial?.planes?.find(plan => {
+                    const planId = stringId(plan._id);
+                    console.log(planId);
+                    console.log(pacientePlanId);
+                    const planNombre = stringId(plan.nombre);
+                    console.log(planNombre);
+                    return (
+                        pacientePlanId && (
+                            planId === pacientePlanId ||
+                            planNombre === pacientePlanId
+                        )
+                    );
+                });
+
+            const planResponse = planPaciente
+                ? { id: stringId(planPaciente._id), nombre: planPaciente.nombre }
+                : (pacientePlanId && !/^[0-9a-fA-F]{24}$/.test(pacientePlanId)
+                    ? { id: pacientePlanId, nombre: pacientePlanId }
+                    : null);
 
             if (resultadoBusqueda.total === 0) {
 
                 return {
+
                     turnos: [],
 
                     paginacion: {
                         total: 0,
                         pagina: filtros.page || 1,
                         paginas: 0,
-                        limit: filtros.limit || 10
+                        limit: filtros.limit || 10,
+                        hasNext: false,
+                        hasPrevious: false
                     },
 
-                    paciente: {
-                        obraSocial:
-                            paciente.obraSocial?.nombre || null,
+                    filtrosAplicados:
+                        this._buildFiltrosAplicados(filtros),
 
-                        plan:
-                            paciente.plan || null
+                    paciente: {
+
+                        id: paciente._id,
+
+                        obraSocial:
+                            obraSocial
+                                ? {
+                                    id:
+                                        obraSocial._id,
+
+                                    nombre:
+                                        obraSocial.nombre
+                                }
+                                : null,
+
+
+
+                        plan: obraSocial.planes.find(p => stringId(p._id) === pacientePlanId)
+                            ? { id: pacientePlanId, nombre: obraSocial.planes.find(p => stringId(p._id) === pacientePlanId).nombre }
+                            : (pacientePlanId && !/^[0-9a-fA-F]{24}$/.test(pacientePlanId)
+                                ? { id: pacientePlanId, nombre: pacientePlanId }
+                                : null)
                     },
 
                     mensaje:
@@ -96,11 +165,10 @@ export class BusquedaTurnoService {
             try {
 
                 cobertura =
-                    await this.coberturaRepository
-                        .findByObraSocialAndPlan(
-                            paciente.obraSocial,
-                            paciente.plan
-                        );
+                    await this.coberturaRepository.findByObraSocialAndPlan(
+                        obraSocial.nombre,
+                        planPaciente.nombre
+                    );
 
             } catch (error) {
 
@@ -109,7 +177,6 @@ export class BusquedaTurnoService {
                     error.message
                 );
             }
-
 
             const turnosEnriquecidos =
                 await Promise.all(
@@ -127,27 +194,51 @@ export class BusquedaTurnoService {
                 `Enriquecidos ${turnosEnriquecidos.length} turnos`
             );
 
-            // =========================
-            // RESPONSE FINAL
-            // =========================
-
             return {
 
                 turnos: turnosEnriquecidos,
 
                 paginacion: {
-                    total: resultadoBusqueda.total,
-                    pagina: resultadoBusqueda.pagina,
-                    paginas: resultadoBusqueda.paginas,
-                    limit: filtros.limit || 10
+                    total:
+                        resultadoBusqueda.total,
+
+                    pagina:
+                        resultadoBusqueda.pagina,
+
+                    paginas:
+                        resultadoBusqueda.paginas,
+
+                    limit:
+                        filtros.limit || 10,
+
+                    hasNext:
+                        resultadoBusqueda.pagina
+                        <
+                        resultadoBusqueda.paginas,
+
+                    hasPrevious:
+                        resultadoBusqueda.pagina > 1
                 },
 
-                paciente: {
-                    obraSocial:
-                        paciente.obraSocial?.nombre || null,
+                filtrosAplicados:
+                    this._buildFiltrosAplicados(filtros),
 
-                    plan:
-                        paciente.plan || null
+                paciente: {
+
+                    id: paciente._id,
+
+                    obraSocial:
+                        obraSocial
+                            ? {
+                                id:
+                                    obraSocial._id,
+
+                                nombre:
+                                    obraSocial.nombre
+                            }
+                            : null,
+
+                    plan: planResponse
                 }
             };
 
@@ -182,9 +273,16 @@ export class BusquedaTurnoService {
                 );
 
                 medico = {
-                    _id: turno.medico?._id || turno.medico,
-                    nombre: 'Médico no disponible',
-                    matricula: 'N/A'
+
+                    _id:
+                        turno.medico?._id
+                        || turno.medico,
+
+                    nombre:
+                        'Médico no disponible',
+
+                    matricula:
+                        'N/A'
                 };
             }
 
@@ -193,6 +291,11 @@ export class BusquedaTurnoService {
                     turno,
                     cobertura
                 );
+
+            const costoBase =
+                turno.costo
+                || turno.practica?.costo
+                || 0;
 
             return {
 
@@ -204,42 +307,81 @@ export class BusquedaTurnoService {
                     matricula: medico.matricula
                 },
 
-                practica: turno.practica
-                    ? {
-                        id: turno.practica._id,
-                        codigo: turno.practica.codigo,
-                        nombre: turno.practica.nombre
-                    }
-                    : null,
+                especialidad:
+                    turno.especialidad
+                        ? {
+                            id:
+                                turno.especialidad._id,
 
-                sede: turno.sede
-                    ? {
-                        id: turno.sede._id,
-                        nombre: turno.sede.nombre
-                    }
-                    : null,
+                            nombre:
+                                turno.especialidad.nombre
+                        }
+                        : null,
 
-                fechaHora: turno.fechaHora,
+                practica:
+                    turno.practica
+                        ? {
+                            id:
+                                turno.practica._id,
 
-                costoBase:
-                    turno.costo
-                    || turno.practica?.costo
-                    || 0,
+                            codigo:
+                                turno.practica.codigo,
 
-                cobertura:
-                    infoCoverage.nivel,
+                            nombre:
+                                turno.practica.nombre
+                        }
+                        : null,
 
-                porcentajeCubierto:
-                    infoCoverage.porcentaje,
+                sede:
+                    turno.sede
+                        ? {
+                            id:
+                                turno.sede._id,
 
-                costoPaciente:
-                    infoCoverage.costoPaciente,
+                            nombre:
+                                turno.sede.nombre,
 
-                costoObraSocial:
-                    infoCoverage.costoObraSocial,
+                            direccion:
+                                turno.sede.direccion || null
+                        }
+                        : null,
 
-                detalleCobertura:
-                    infoCoverage.detalle
+                fechaHora:
+                    turno.fechaHora,
+
+                duracionMinutos:
+                    turno.duracionMinutos
+                    || turno.duracion
+                    || null,
+
+                cobertura: {
+
+                    codigo:
+                        infoCoverage.nivel,
+
+                    descripcion:
+                        infoCoverage.detalle,
+
+                    porcentajeCubierto:
+                        infoCoverage.porcentaje
+                },
+
+                costos: {
+
+                    costoBase,
+
+                    costoPaciente:
+                        infoCoverage.costoPaciente,
+
+                    costoObraSocial:
+                        infoCoverage.costoObraSocial,
+
+                    moneda:
+                        'ARS'
+                },
+
+                disponible:
+                    turno.disponible ?? true
             };
 
         } catch (error) {
@@ -254,6 +396,7 @@ export class BusquedaTurnoService {
                 id: turno._id,
 
                 medico: {
+
                     id:
                         turno.medico?._id
                         || turno.medico
@@ -266,29 +409,45 @@ export class BusquedaTurnoService {
                         'N/A'
                 },
 
+                especialidad: null,
+
                 practica: null,
 
                 sede: null,
 
-                fechaHora: turno.fechaHora,
+                fechaHora:
+                    turno.fechaHora,
 
-                costoBase:
-                    turno.costo || 0,
+                duracionMinutos: null,
 
-                cobertura:
-                    'ERROR',
+                cobertura: {
 
-                porcentajeCubierto:
-                    0,
+                    codigo:
+                        'ERROR',
 
-                costoPaciente:
-                    turno.costo || 0,
+                    descripcion:
+                        'Error al calcular cobertura',
 
-                costoObraSocial:
-                    0,
+                    porcentajeCubierto:
+                        0
+                },
 
-                detalleCobertura:
-                    'Error al calcular cobertura'
+                costos: {
+
+                    costoBase:
+                        turno.costo || 0,
+
+                    costoPaciente:
+                        turno.costo || 0,
+
+                    costoObraSocial:
+                        0,
+
+                    moneda:
+                        'ARS'
+                },
+
+                disponible: false
             };
         }
     }
@@ -302,22 +461,28 @@ export class BusquedaTurnoService {
             &&
             cobertura?.practicas
         ) {
+            console.log("PRACTICAS: ", cobertura.practicas);
+            console.log("TURNOS: ", turno.practica._id);
 
             itemCobertura =
-                cobertura.practicas.find(
-                    p =>
-                        String(p.practica)
-                        ===
-                        String(turno.practica._id)
-                );
+    cobertura.practicas.find(
+        p =>
+            (
+                p.practica?._id || p.practica
+            ).toString()
+            ===
+            (
+                turno.practica?._id || turno.practica
+            ).toString()
+    );
         }
 
-        if (!itemCobertura) {
+        const costo =
+            turno.costo
+            || turno.practica?.costo
+            || 0;
 
-            const costo =
-                turno.costo
-                || turno.practica?.costo
-                || 0;
+        if (!itemCobertura) {
 
             return {
 
@@ -337,11 +502,6 @@ export class BusquedaTurnoService {
                     'Práctica no cubierta'
             };
         }
-        
-        const costo =
-            turno.costo
-            || turno.practica?.costo
-            || 0;
 
         const porcentajeCubierto =
             itemCobertura.porcentajeCubierto || 0;
@@ -372,6 +532,36 @@ export class BusquedaTurnoService {
                 === nivelCobertura.TOTAL
                     ? 'Cobertura total'
                     : `Cobertura ${porcentajeCubierto}%`
+        };
+    }
+
+    _buildFiltrosAplicados(filtros) {
+
+        return {
+
+            medicoId:
+                filtros.medicoId || null,
+
+            especialidadId:
+                filtros.especialidadId || null,
+
+            practicaId:
+                filtros.practicaId || null,
+
+            sedeId:
+                filtros.sedeId || null,
+
+            fechaDesde:
+                filtros.fechaDesde || null,
+
+            fechaHasta:
+                filtros.fechaHasta || null,
+
+            sortBy:
+                filtros.sortBy || 'fechaHora',
+
+            sortOrder:
+                filtros.sortOrder || 'asc'
         };
     }
 }

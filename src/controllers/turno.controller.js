@@ -70,6 +70,8 @@ export class TurnoController {
 
     async buscarTurnosConCobertura(req, res) {
         try {
+            console.log(req.query);
+console.log(req.body);
             const { pacienteId } = req.params;
             const filtros = buscarTurnosSchema.parse(req.query);
             const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, filtros);

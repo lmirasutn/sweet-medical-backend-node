@@ -1,24 +1,17 @@
-import { z } from 'zod';
-
+import { z } from "zod";
 export const buscarTurnosSchema = z.object({
 
-    medicoId: z.string().optional(),
+    medicoId: z.string().trim().optional(),
 
-    especialidadId: z.string().optional(),
+    especialidadId: z.string().trim().optional(),
 
-    practicaId: z.string().optional(),
+    practicaId: z.string().trim().optional(),
 
-    sedeId: z.string().optional(),
+    sedeId: z.string().trim().optional(),
 
-    fechaDesde: z
-        .string()
-        .date()
-        .optional(),
+    fechaDesde: z.coerce.date().optional(),
 
-    fechaHasta: z
-        .string()
-        .date()
-        .optional(),
+    fechaHasta: z.coerce.date().optional(),
 
     page: z.coerce
         .number()
@@ -49,11 +42,7 @@ export const buscarTurnosSchema = z.object({
         return true;
     }
 
-    return (
-        new Date(data.fechaDesde)
-        <=
-        new Date(data.fechaHasta)
-    );
+    return data.fechaDesde <= data.fechaHasta;
 
 }, {
     message: 'fechaDesde debe ser menor o igual a fechaHasta',
