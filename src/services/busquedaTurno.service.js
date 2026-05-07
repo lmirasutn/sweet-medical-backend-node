@@ -194,53 +194,50 @@ export class BusquedaTurnoService {
                 `Enriquecidos ${turnosEnriquecidos.length} turnos`
             );
 
-            return {
+           return {
 
-                turnos: turnosEnriquecidos,
+    turnos: turnosEnriquecidos,
 
-                paginacion: {
-                    total:
-                        resultadoBusqueda.total,
+    paginacion: {
+        total:
+            resultadoBusqueda.total,
 
-                    pagina:
-                        resultadoBusqueda.pagina,
+        pagina:
+            resultadoBusqueda.pagina,
 
-                    paginas:
-                        resultadoBusqueda.paginas,
+        paginas:
+            resultadoBusqueda.paginas,
 
-                    limit:
-                        filtros.limit || 10,
+        limit:
+            filtros.limit || 10,
 
-                    hasNext:
-                        resultadoBusqueda.pagina
-                        <
-                        resultadoBusqueda.paginas,
+        hasNext:
+            resultadoBusqueda.pagina
+            <
+            resultadoBusqueda.paginas,
 
-                    hasPrevious:
-                        resultadoBusqueda.pagina > 1
-                },
+        hasPrevious:
+            resultadoBusqueda.pagina > 1
+    },
 
-                filtrosAplicados:
-                    this._buildFiltrosAplicados(filtros),
+    paciente: {
 
-                paciente: {
+        id: paciente._id,
 
-                    id: paciente._id,
+        obraSocial:
+            obraSocial
+                ? {
+                    id:
+                        obraSocial._id,
 
-                    obraSocial:
-                        obraSocial
-                            ? {
-                                id:
-                                    obraSocial._id,
-
-                                nombre:
-                                    obraSocial.nombre
-                            }
-                            : null,
-
-                    plan: planResponse
+                    nombre:
+                        obraSocial.nombre
                 }
-            };
+                : null,
+
+        plan: planResponse
+    }
+};
 
         } catch (error) {
 
