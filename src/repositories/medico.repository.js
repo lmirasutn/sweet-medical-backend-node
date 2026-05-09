@@ -6,7 +6,8 @@ export class MedicoRepository {
         return await MedicoModel.find()
             .populate('usuario', '-password')
             .populate('especialidades')
-            .populate('practicas');
+            .populate('practicas')
+            .populate('sedes');
     }
 
     async save(medico) {
@@ -16,13 +17,15 @@ export class MedicoRepository {
             return await saved.populate([
                 { path: 'usuario', select: '-password' },
                 { path: 'especialidades' },
-                { path: 'practicas' }
+                { path: 'practicas' },
+                { path: 'sedes' }
             ]);
         } else {
             return await MedicoModel.findByIdAndUpdate(medico._id, medico, { returnDocument: 'after' })
                 .populate('usuario', '-password')
                 .populate('especialidades')
-                .populate('practicas');
+                .populate('practicas')
+                .populate('sedes');
         }
     }
 
@@ -35,7 +38,8 @@ export class MedicoRepository {
         const medico = await MedicoModel.findById(id)
             .populate('usuario', '-password')
             .populate('especialidades')
-            .populate('practicas');
+            .populate('practicas')
+            .populate('sedes');
         if (!medico) throw new Error('Médico no encontrado');
         return medico;
     }

@@ -13,15 +13,27 @@ import { EstadoTurno } from "../enums/estadoTurno.enum.js";
 import { EstadoSolicitudCambio } from "../enums/estadoSolicitudCambio.enum.js";
 import { TurnoRepository } from "../repositories/turno.repository.js";
 import { MedicoRepository } from "../repositories/medico.repository.js";
+import { PacienteRepository } from "../repositories/paciente.repository.js";
 import { NotificacionRepository } from "../repositories/notificacion.repository.js";
 import { Turno } from "../models/turno.model.js";
 import dayjs from "dayjs";
 
 export class TurnoService {
-    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance(), notificacionRepository = NotificacionRepository.instance() } = {}) {
+    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance(), pacienteRepository = PacienteRepository.instance(), notificacionRepository = NotificacionRepository.instance() } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoRepository = medicoRepository;
+        this.pacienteRepository = pacienteRepository;
         this.notificacionRepository = notificacionRepository;
+    }
+
+    async #usuarioIdDeMedico(medicoId) {
+        const medico = await this.medicoRepository.findById(medicoId.toString());
+        return medico.usuario._id;
+    }
+
+    async #usuarioIdDePaciente(pacienteId) {
+        const paciente = await this.pacienteRepository.findById(pacienteId.toString());
+        return paciente.usuario._id;
     }
 
     /* 
@@ -54,6 +66,16 @@ export class TurnoService {
 
     async altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId) {
         const medico = await this.medicoRepository.findById(medicoId);
+
+        if (especialidadId && !medico.especialidades.some(e => e._id.toString() === especialidadId)) {
+            throw new Error("El médico no tiene esa especialidad");
+        }
+        if (practicaId && !medico.practicas.some(p => p._id.toString() === practicaId)) {
+            throw new Error("El médico no tiene esa práctica");
+        }
+        if (sedeId && !medico.sedes.some(s => s._id.toString() === sedeId)) {
+            throw new Error("El médico no atiende en esa sede");
+        }
 
         const fecha = dayjs(fechaHora);
         if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
@@ -98,8 +120,8 @@ export class TurnoService {
         const turnoActualizado = await this.turnoRepository.save(turno);
 
         await this.notificacionRepository.create({
-            destinatario: turno.medico,
-            remitente: turno.paciente,
+            destinatario: medico.usuario._id,
+            remitente: await this.#usuarioIdDePaciente(turno.paciente),
             mensaje: `El paciente cambió el turno del ${dayjs(fechaOriginal).format("DD/MM/YYYY HH:mm")} al ${fecha.format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
@@ -130,8 +152,8 @@ export class TurnoService {
         const turnoActualizado = await this.turnoRepository.save(turno);
 
         await this.notificacionRepository.create({
-            destinatario: turno.paciente,
-            remitente: turno.medico,
+            destinatario: await this.#usuarioIdDePaciente(turno.paciente),
+            remitente: medico.usuario._id,
             mensaje: `El médico propone cambiar el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")} al ${fecha.format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
@@ -160,8 +182,8 @@ export class TurnoService {
         const turnoActualizado = await this.turnoRepository.save(turno);
 
         await this.notificacionRepository.create({
-            destinatario: turno.medico,
-            remitente: turno.paciente,
+            destinatario: medico.usuario._id,
+            remitente: await this.#usuarioIdDePaciente(turno.paciente),
             mensaje: `El paciente confirmó el cambio de fecha del turno del ${dayjs(fechaOriginal).format("DD/MM/YYYY HH:mm")} al ${nuevaFecha.format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
@@ -181,8 +203,8 @@ export class TurnoService {
         const turnoActualizado = await this.turnoRepository.save(turno);
 
         await this.notificacionRepository.create({
-            destinatario: turno.medico,
-            remitente: turno.paciente,
+            destinatario: await this.#usuarioIdDeMedico(turno.medico),
+            remitente: await this.#usuarioIdDePaciente(turno.paciente),
             mensaje: `El paciente rechazó la propuesta de cambio de fecha del turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
@@ -203,8 +225,8 @@ export class TurnoService {
         if (turno.paciente.toString() !== pacienteId) throw new Error("El paciente no pertenece a este turno");
         await this.#cancelar(turno, motivo);
         await this.notificacionRepository.create({
-            destinatario: turno.medico,
-            remitente: turno.paciente,
+            destinatario: await this.#usuarioIdDeMedico(turno.medico),
+            remitente: await this.#usuarioIdDePaciente(pacienteId),
             mensaje: `El paciente canceló el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}. Motivo: ${motivo ?? "sin motivo"}`,
             fechaHoraCreacion: new Date()
         });
@@ -216,8 +238,8 @@ export class TurnoService {
         if (turno.medico.toString() !== medicoId) throw new Error("El médico no pertenece a este turno");
         await this.#cancelar(turno, motivo);
         await this.notificacionRepository.create({
-            destinatario: turno.paciente,
-            remitente: turno.medico,
+            destinatario: await this.#usuarioIdDePaciente(turno.paciente),
+            remitente: await this.#usuarioIdDeMedico(medicoId),
             mensaje: `El médico canceló el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}. Motivo: ${motivo ?? "sin motivo"}`,
             fechaHoraCreacion: new Date()
         });

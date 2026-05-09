@@ -43,31 +43,40 @@ describe("Turno Service", () => {
             const proximoMiercoles = dayjs().add(1, 'week').day(3).hour(14).minute(0).second(0); // Próximo miércoles a las 14:00 (fuera de disponibilidad del médico)
             const medicoSinDisponibilidad = {
                 id: 1,
+                especialidades: [],
+                practicas: [],
+                sedes: [],
                 disponibilidades: [
                     { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
                 ]
             };
             turnoService.medicoRepository.findById = jest.fn().mockResolvedValue(medicoSinDisponibilidad); // Mockear el repository para que findById del medico devuelva un medico sin esa disponibilidad
-            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoMiercoles.toDate(), { id: 1 }, { id: 1 })).rejects.toThrow("El médico no está disponible en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
+            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoMiercoles.toDate(), null, null)).rejects.toThrow("El médico no está disponible en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
         })
 
         test('Si ya existe un turno para ese médico en esa fecha/hora, devuelve error', async () => {
             const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = {
                 id: 1,
+                especialidades: [],
+                practicas: [],
+                sedes: [],
                 disponibilidades: [
                     { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
                 ]
             };
             turnoService.medicoRepository.findById = jest.fn().mockResolvedValue(medicoConDisponibilidad); // Mockear el medico para que exista y tenga disponibilidad
             turnoService.turnoRepository.findByMedicoAndFechaHora = jest.fn().mockResolvedValue({ id: 1 }); // Mockear findByMedicoAndFechaHora para que devuelva un turno existente
-            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), { id: 1 }, { id: 1 })).rejects.toThrow("El médico ya tiene un turno asignado en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
+            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), null, null)).rejects.toThrow("El médico ya tiene un turno asignado en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
         })
 
         test('Si todo es válido, se crea el turno exitosamente', async () => {
             const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
             const medicoConDisponibilidad = { // Mockear el medico para que exista y tenga disponibilidad
                 id: 1,
+                especialidades: [],
+                practicas: [],
+                sedes: [],
                 disponibilidades: [
                     { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
                 ]
@@ -78,7 +87,7 @@ describe("Turno Service", () => {
                 turno.id = 2;
                 return Promise.resolve(turno);
             });
-            const turnoCreado = await turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), { id: 1 }, { id: 1 });
+            const turnoCreado = await turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), null, null);
             expect(turnoCreado.estado).toBe(EstadoTurno.RESERVADO); // Verificar que el turno creado tiene estado RESERVADO
         })
     })
@@ -102,10 +111,12 @@ describe("Turno Service", () => {
             const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
             turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
             turnoService.turnoRepository.save = jest.fn().mockResolvedValue({});
+            turnoService.medicoRepository.findById = jest.fn().mockResolvedValue({ usuario: { _id: "usuarioMedicoId" } });
+            turnoService.pacienteRepository.findById = jest.fn().mockResolvedValue({ usuario: { _id: "usuarioPacienteId" } });
             turnoService.notificacionRepository.create = jest.fn().mockResolvedValue({});
             const result = await turnoService.cancelarPorPaciente("turnoId", "pacienteId", "motivo");
             expect(result.estado).toBe(EstadoTurno.CANCELADO);
-            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "medicoId" }));
+            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "usuarioMedicoId" }));
         })
     })
 
@@ -128,10 +139,12 @@ describe("Turno Service", () => {
             const turno = { medico: "medicoId", paciente: "pacienteId", fechaHora: dayjs().add(90, 'minute').toDate(), estado: EstadoTurno.CONFIRMADO, historialEstados: [] };
             turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turno);
             turnoService.turnoRepository.save = jest.fn().mockResolvedValue({});
+            turnoService.medicoRepository.findById = jest.fn().mockResolvedValue({ usuario: { _id: "usuarioMedicoId" } });
+            turnoService.pacienteRepository.findById = jest.fn().mockResolvedValue({ usuario: { _id: "usuarioPacienteId" } });
             turnoService.notificacionRepository.create = jest.fn().mockResolvedValue({});
             const result = await turnoService.cancelarPorMedico("turnoId", "medicoId", "motivo");
             expect(result.estado).toBe(EstadoTurno.CANCELADO);
-            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "pacienteId" }));
+            expect(turnoService.notificacionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ destinatario: "usuarioPacienteId" }));
         })
     })
 })
