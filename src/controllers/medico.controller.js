@@ -166,6 +166,27 @@ export class MedicoController {
         }
     }
 
+    async agregarSede(req, res) {
+        const { medicoId } = req.params;
+        const { sedeId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarSede(medicoId, sedeId);
+            res.status(200).json(medico);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async eliminarSede(req, res) {
+        const { medicoId, sedeId } = req.params;
+        try {
+            await this.MedicoService.eliminarSede(medicoId, sedeId);
+            res.status(200).json({ message: 'Sede eliminada del médico correctamente' });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
     async obtenerHistorialTurnos(req, res) {
         const { medicoId } = req.params;
         try {

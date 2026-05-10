@@ -70,6 +70,14 @@ router.delete("/:medicoId/practicas/:practicaId", (req, res) =>
   medicoController.eliminarPractica(req, res)
 );
 
+router.post("/:medicoId/sedes", (req, res) =>
+  medicoController.agregarSede(req, res)
+);
+
+router.delete("/:medicoId/sedes/:sedeId", (req, res) =>
+  medicoController.eliminarSede(req, res)
+);
+
 router.get("/:medicoId/turnos", (req, res) =>
   medicoController.obtenerHistorialTurnos(req, res)
 );

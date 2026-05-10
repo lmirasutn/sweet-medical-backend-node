@@ -295,6 +295,90 @@
       ]
     },
     {
+      "name": "Sedes",
+      "item": [
+        {
+          "name": "Obtener Todas las Sedes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sedes",
+              "host": ["{{baseUrl}}"],
+              "path": ["sedes"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Sede por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sedes/:sedeId",
+              "host": ["{{baseUrl}}"],
+              "path": ["sedes", ":sedeId"],
+              "variable": [
+                { "key": "sedeId", "value": "<_id de la sede>" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Sede",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/sedes",
+              "host": ["{{baseUrl}}"],
+              "path": ["sedes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Sede Central\",\n    \"direccion\": \"Av. Corrientes 1234\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Actualizar Sede",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/sedes/:sedeId",
+              "host": ["{{baseUrl}}"],
+              "path": ["sedes", ":sedeId"],
+              "variable": [
+                { "key": "sedeId", "value": "<_id de la sede>" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"direccion\": \"Av. Corrientes 5678\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Eliminar Sede",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sedes/:sedeId",
+              "host": ["{{baseUrl}}"],
+              "path": ["sedes", ":sedeId"],
+              "variable": [
+                { "key": "sedeId", "value": "<_id de la sede>" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Obras Sociales",
       "item": [
         {
@@ -491,7 +575,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nombreUsuario\": \"jperez\",\n    \"password\": \"1234\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\",\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
+              "raw": "{\n    \"nombreUsuario\": \"jperez\",\n    \"password\": \"1234\",\n    \"matricula\": \"MAT-001\",\n    \"nombre\": \"Juan Perez\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -528,7 +612,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nombre\": \"Juan Actualizado\",\n    \"matricula\": \"MAT-002\",\n    \"sedes\": [\n        { \"nombre\": \"Sede Central\", \"direccion\": \"Av. Corrientes 1234\" }\n    ]\n}",
+              "raw": "{\n    \"nombre\": \"Juan Actualizado\",\n    \"matricula\": \"MAT-002\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -714,6 +798,42 @@
                   "key": "practicaId",
                   "value": "<_id de la práctica>"
                 }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Agregar Sede al Médico",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/medicos/:medicoId/sedes",
+              "host": ["{{baseUrl}}"],
+              "path": ["medicos", ":medicoId", "sedes"],
+              "variable": [
+                { "key": "medicoId", "value": "<_id del médico>" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sedeId\": \"<_id de la sede>\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Eliminar Sede del Médico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicos/:medicoId/sedes/:sedeId",
+              "host": ["{{baseUrl}}"],
+              "path": ["medicos", ":medicoId", "sedes", ":sedeId"],
+              "variable": [
+                { "key": "medicoId", "value": "<_id del médico>" },
+                { "key": "sedeId", "value": "<_id de la sede>" }
               ]
             }
           }
