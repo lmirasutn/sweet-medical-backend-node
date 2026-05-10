@@ -75,6 +75,7 @@ describe("Medico Service", () => {
             const medico = new Medico("user1", "123", "Juan", [], [], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockImplementation(m => Promise.resolve(m));
+            medicoService.agenda.refrescarTurnosSegunDisponibilidadDe = jest.fn().mockResolvedValue();
             const resultado = await medicoService.crearDisponibilidad(1, { diaSemana: "LUNES", horaInicio: "08:00", horaFin: "12:00" });
             expect(resultado.diaSemana).toBe("LUNES");
         });
@@ -109,6 +110,7 @@ describe("Medico Service", () => {
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockImplementation(m => Promise.resolve(m));
+            medicoService.agenda.refrescarTurnosSegunDisponibilidadDe = jest.fn().mockResolvedValue();
             const resultado = await medicoService.editarDisponibilidad(1, "507f1f77bcf86cd799439011", { diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
             expect(resultado).toMatchObject({ diaSemana: "MIERCOLES", horaInicio: "09:00", horaFin: "13:00" });
         });
@@ -129,6 +131,7 @@ describe("Medico Service", () => {
             ]);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockResolvedValue({});
+            medicoService.agenda.refrescarTurnosSegunDisponibilidadDe = jest.fn().mockResolvedValue();
             await medicoService.eliminarDisponibilidad(1, "507f1f77bcf86cd799439011");
             expect(medico.disponibilidades).toHaveLength(1);
             expect(medico.disponibilidades[0]._id).toBe("507f1f77bcf86cd799439012");

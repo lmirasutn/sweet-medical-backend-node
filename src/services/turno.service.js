@@ -19,7 +19,12 @@ import { Turno } from "../models/turno.model.js";
 import dayjs from "dayjs";
 
 export class TurnoService {
-    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance(), pacienteRepository = PacienteRepository.instance(), notificacionRepository = NotificacionRepository.instance() } = {}) {
+    constructor({
+        turnoRepository = TurnoRepository.instance(),
+        medicoRepository = MedicoRepository.instance(),
+        pacienteRepository = PacienteRepository.instance(),
+        notificacionRepository = NotificacionRepository.instance()
+    } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoRepository = medicoRepository;
         this.pacienteRepository = pacienteRepository;
@@ -64,29 +69,15 @@ export class TurnoService {
         return this._instance;
     }
 
-    async altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId) {
-        const medico = await this.medicoRepository.findById(medicoId);
+    async altaTurno(medicoId, pacienteId, fechaHora) {
+        const turno = await this.turnoRepository.findDisponibleByMedicoAndFechaHora(medicoId, fechaHora);
+        if (!turno) throw new Error("No hay turno disponible en ese horario");
 
-        if (especialidadId && !medico.especialidades.some(e => e._id.toString() === especialidadId)) {
-            throw new Error("El médico no tiene esa especialidad");
-        }
-        if (practicaId && !medico.practicas.some(p => p._id.toString() === practicaId)) {
-            throw new Error("El médico no tiene esa práctica");
-        }
-        if (sedeId && !medico.sedes.some(s => s._id.toString() === sedeId)) {
-            throw new Error("El médico no atiende en esa sede");
-        }
+        turno.paciente = pacienteId;
+        turno.estado = EstadoTurno.RESERVADO;
 
-        const fecha = dayjs(fechaHora);
-        if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
-
-        if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
-
-        const turnoExistente = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
-        if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
-
-        const nuevoTurno = new Turno(medicoId, pacienteId, new Date(fechaHora), sedeId, especialidadId, practicaId, EstadoTurno.RESERVADO, [], 0);
-        return await this.turnoRepository.create(nuevoTurno);
+        await this.turnoRepository.deleteDisponiblesByMedicoAndFechaHora(medicoId, fechaHora);
+        return await this.turnoRepository.save(turno);
     }
 
     medicoEstaDisponible(medico, fecha) {

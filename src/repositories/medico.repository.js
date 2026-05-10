@@ -44,6 +44,18 @@ export class MedicoRepository {
         return medico;
     }
 
+    async findByFiltros({ medicoId, especialidadId, practicaId, sedeId } = {}) {
+        const query = {};
+        if (medicoId) query._id = medicoId;
+        if (especialidadId) query.especialidades = especialidadId;
+        if (practicaId) query.practicas = practicaId;
+        if (sedeId) query.sedes = sedeId;
+        return await MedicoModel.find(query)
+            .populate('especialidades')
+            .populate('practicas')
+            .populate('sedes');
+    }
+
     async findByMatricula(matricula) {
         return await MedicoModel.findOne({ matricula });
     }

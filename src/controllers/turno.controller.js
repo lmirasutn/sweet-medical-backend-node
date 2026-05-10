@@ -1,4 +1,5 @@
 import { TurnoService } from "../services/turno.service.js";
+import { BusquedaTurnoService } from "../services/busquedaTurno.service.js";
 /*
 req y res son objetos de Express:
 
@@ -8,17 +9,21 @@ El flujo correcto es:
 cliente → request → controller → llama al service → devuelve resultado → controller → response → cliente
 */
 export class TurnoController {
-    constructor({ turnoService = TurnoService.instance() } = {}) {
+    constructor({
+        turnoService = TurnoService.instance(),
+        busquedaTurnoService = BusquedaTurnoService.instance()
+    } = {}) {
         this.turnoService = turnoService;
+        this.busquedaTurnoService = busquedaTurnoService;
     }
 
     async altaTurno(req, res) {
-        const { medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId } = req.body;
+        const { medicoId, pacienteId, fechaHora } = req.body;
         try {
-            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId);
+            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora);
             res.status(201).json({ turno: turnoCreado });
         } catch (error) {
-            if (error.message === "Médico no encontrado") {
+            if (error.message === "No hay turno disponible en ese horario") {
                 res.status(404).json({ error: error.message });
             } else {
                 res.status(400).json({ error: error.message });
@@ -118,6 +123,20 @@ export class TurnoController {
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async buscarTurnosConCobertura(req, res) {
+        const { pacienteId } = req.params;
+        try {
+            const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, req.query);
+            res.status(200).json(resultado);
+        } catch (error) {
+            if (error.message === "Paciente no encontrado") {
                 res.status(404).json({ error: error.message });
             } else {
                 res.status(400).json({ error: error.message });

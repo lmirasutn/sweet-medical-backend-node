@@ -34,61 +34,24 @@ describe("Turno Service", () => {
     Caso 3: le decís que devuelva un turno válido → simulás el caso exitoso
     */
     describe('altaTurno', () => {
-        test('Si el médico no existe, devuelve error', async () => {
-            turnoService.medicoRepository.findById = jest.fn().mockRejectedValue(new Error("Médico no encontrado")); // Mockear el repository para que findById del medico rechace con error
-            await expect(turnoService.altaTurno(999, { id: 1, nombre: "Paciente 1" }, "2026-04-20T10:00:00", { id: 1 }, { id: 1 })).rejects.toThrow("Médico no encontrado"); // Verificar que al llamar a altaTurno tira el error esperado
+        test('Si no hay turno disponible en ese horario, devuelve error', async () => {
+            turnoService.turnoRepository.findDisponibleByMedicoAndFechaHora = jest.fn().mockResolvedValue(null);
+            await expect(turnoService.altaTurno("medicoId", "pacienteId", "2026-04-20T10:00:00")).rejects.toThrow("No hay turno disponible en ese horario");
         })
 
-        test('Si el médico no está disponible en ese horario, devuelve error', async () => {
-            const proximoMiercoles = dayjs().add(1, 'week').day(3).hour(14).minute(0).second(0); // Próximo miércoles a las 14:00 (fuera de disponibilidad del médico)
-            const medicoSinDisponibilidad = {
-                id: 1,
-                especialidades: [],
-                practicas: [],
-                sedes: [],
-                disponibilidades: [
-                    { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
-                ]
+        test('Si hay turno disponible, se reserva exitosamente', async () => {
+            const turnoDisponible = {
+                medico: "medicoId",
+                fechaHora: new Date("2026-04-20T10:00:00"),
+                estado: EstadoTurno.DISPONIBLE,
+                costo: 1000
             };
-            turnoService.medicoRepository.findById = jest.fn().mockResolvedValue(medicoSinDisponibilidad); // Mockear el repository para que findById del medico devuelva un medico sin esa disponibilidad
-            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoMiercoles.toDate(), null, null)).rejects.toThrow("El médico no está disponible en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
-        })
-
-        test('Si ya existe un turno para ese médico en esa fecha/hora, devuelve error', async () => {
-            const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
-            const medicoConDisponibilidad = {
-                id: 1,
-                especialidades: [],
-                practicas: [],
-                sedes: [],
-                disponibilidades: [
-                    { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
-                ]
-            };
-            turnoService.medicoRepository.findById = jest.fn().mockResolvedValue(medicoConDisponibilidad); // Mockear el medico para que exista y tenga disponibilidad
-            turnoService.turnoRepository.findByMedicoAndFechaHora = jest.fn().mockResolvedValue({ id: 1 }); // Mockear findByMedicoAndFechaHora para que devuelva un turno existente
-            await expect(turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), null, null)).rejects.toThrow("El médico ya tiene un turno asignado en ese horario"); // Verificar que al llamar a altaTurno tira el error esperado
-        })
-
-        test('Si todo es válido, se crea el turno exitosamente', async () => {
-            const proximoLunes = dayjs().add(1, 'week').day(1).hour(10).minute(0).second(0); // Próximo lunes a las 10:00
-            const medicoConDisponibilidad = { // Mockear el medico para que exista y tenga disponibilidad
-                id: 1,
-                especialidades: [],
-                practicas: [],
-                sedes: [],
-                disponibilidades: [
-                    { diaSemana: 'LUNES', horaInicio: '08:00', horaFin: '12:00' }
-                ]
-            };
-            turnoService.medicoRepository.findById = jest.fn().mockResolvedValue(medicoConDisponibilidad); // Mockear el medico para que exista y tenga disponibilidad
-            turnoService.turnoRepository.findByMedicoAndFechaHora = jest.fn().mockResolvedValue(undefined); // Mockear findByMedicoAndFechaHora para que devuelva undefined (no existe turno)
-            turnoService.turnoRepository.create = jest.fn().mockImplementation((turno) => { // Mockear create para que devuelva el turno creado
-                turno.id = 2;
-                return Promise.resolve(turno);
-            });
-            const turnoCreado = await turnoService.altaTurno(1, { id: 1, nombre: "Paciente 1" }, proximoLunes.toDate(), null, null);
-            expect(turnoCreado.estado).toBe(EstadoTurno.RESERVADO); // Verificar que el turno creado tiene estado RESERVADO
+            turnoService.turnoRepository.findDisponibleByMedicoAndFechaHora = jest.fn().mockResolvedValue(turnoDisponible);
+            turnoService.turnoRepository.deleteDisponiblesByMedicoAndFechaHora = jest.fn().mockResolvedValue();
+            turnoService.turnoRepository.save = jest.fn().mockImplementation(t => Promise.resolve(t));
+            const resultado = await turnoService.altaTurno("medicoId", "pacienteId", "2026-04-20T10:00:00");
+            expect(resultado.estado).toBe(EstadoTurno.RESERVADO);
+            expect(resultado.paciente).toBe("pacienteId");
         })
     })
 

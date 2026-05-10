@@ -7,6 +7,7 @@ import {
   solicitudCambioFechaMedicoSchema,
   confirmarRechazarPacienteSchema,
 } from "../schemas/validation/turno.schema.js";
+import { busquedaTurnoSchema } from "../schemas/validation/busquedaTurno.schema.js";
 
 const router = express.Router();
 const turnoController = new TurnoController();
@@ -33,6 +34,11 @@ router.patch("/:turnoId/solicitud-cambio-fecha/confirmar/paciente",
 router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   validarSchema(confirmarRechazarPacienteSchema),
   (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
+);
+
+router.get("/buscar/:pacienteId",
+  validarSchema(busquedaTurnoSchema, 'query'),
+  (req, res) => turnoController.buscarTurnosConCobertura(req, res)
 );
 
 export default router;

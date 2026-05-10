@@ -25,7 +25,11 @@ const medicoSchema = new mongoose.Schema ({
             enum: Object.values(DiaSemana)
         },
         horaInicio: String,
-        horaFin: String
+        horaFin: String,
+        fechaFin: {
+            type: Date,
+            required: true
+        }
     }],
     createdAt: {
         type: Date,
