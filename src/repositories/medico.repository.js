@@ -12,10 +12,12 @@ export class MedicoRepository {
     async save(medico) {
         if (!medico._id) {
             const nuevoMedico = new MedicoModel(medico);
-            return await (await nuevoMedico.save())
-                .populate('usuario', '-password')
-                .populate('especialidades')
-                .populate('practicas');
+            const saved = await nuevoMedico.save();
+            return await saved.populate([
+                { path: 'usuario', select: '-password' },
+                { path: 'especialidades' },
+                { path: 'practicas' }
+            ]);
         } else {
             return await MedicoModel.findByIdAndUpdate(medico._id, medico, { returnDocument: 'after' })
                 .populate('usuario', '-password')

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { EstadoTurno } from "../../enums/estadoTurno.enum.js";
+import { EstadoSolicitudCambio } from "../../enums/estadoSolicitudCambio.enum.js";
 
 const turnoSchema = new mongoose.Schema({
     medico: {
@@ -20,6 +21,10 @@ const turnoSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Sede'
     },
+    especialidad: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Especialidad'
+    },
     practica: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Practica'
@@ -39,6 +44,11 @@ const turnoSchema = new mongoose.Schema({
     costo: {
         type: Number,
         required: true
+    },
+    solicitudCambioFecha: {
+        nuevaFechaHora: Date,
+        solicitante: { type: String, enum: ['PACIENTE', 'MEDICO'] },
+        estado: { type: String, enum: Object.values(EstadoSolicitudCambio) }
     },
     createdAt: {
         type: Date,

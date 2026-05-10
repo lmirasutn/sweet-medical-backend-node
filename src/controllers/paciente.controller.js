@@ -60,8 +60,9 @@ export class PacienteController {
 
     async obtenerHistorialTurnos(req, res) {
         const { pacienteId } = req.params;
+        const { medicoId } = req.query;
         try {
-            const turnos = await this.turnoService.historialPorPaciente(pacienteId);
+            const turnos = await this.turnoService.historialPorPaciente(pacienteId, medicoId);
             res.status(200).json(turnos);
         } catch (error) {
             res.status(500).json({ error: error.message });

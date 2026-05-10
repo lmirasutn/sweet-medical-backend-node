@@ -13,9 +13,9 @@ export class TurnoController {
     }
 
     async altaTurno(req, res) {
-        const { medicoId, pacienteId, fechaHora, sedeId, practicaId } = req.body;
+        const { medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId } = req.body;
         try {
-            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora, sedeId, practicaId);
+            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId);
             res.status(201).json({ turno: turnoCreado });
         } catch (error) {
             if (error.message === "Médico no encontrado") {
@@ -55,6 +55,66 @@ export class TurnoController {
         const { medicoId, motivo } = req.body ?? {};
         try {
             const turno = await this.turnoService.cancelarPorMedico(turnoId, medicoId, motivo);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async cambiarFechaPaciente(req, res) {
+        const { turnoId } = req.params;
+        const { pacienteId, nuevaFechaHora } = req.body;
+        try {
+            const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevaFechaHora);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async proponerCambioFechaMedico(req, res) {
+        const { turnoId } = req.params;
+        const { medicoId, nuevaFechaHora } = req.body;
+        try {
+            const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, medicoId, nuevaFechaHora);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async confirmarCambioFechaPaciente(req, res) {
+        const { turnoId } = req.params;
+        const { pacienteId } = req.body;
+        try {
+            const turno = await this.turnoService.confirmarCambioFechaPaciente(turnoId, pacienteId);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async rechazarCambioFechaPaciente(req, res) {
+        const { turnoId } = req.params;
+        const { pacienteId } = req.body;
+        try {
+            const turno = await this.turnoService.rechazarCambioFechaPaciente(turnoId, pacienteId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
