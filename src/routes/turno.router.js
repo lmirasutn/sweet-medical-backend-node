@@ -12,25 +12,271 @@ import { busquedaTurnoSchema } from "../schemas/validation/busquedaTurno.schema.
 const router = express.Router();
 const turnoController = new TurnoController();
 
+/**
+ * @openapi
+ * /turnos:
+ *   post:
+ *     summary: Reservar un turno
+ *     tags: [Turnos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [medicoId, pacienteId, fechaHora]
+ *             properties:
+ *               medicoId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0d"
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
+ *               fechaHora:
+ *                 type: string
+ *                 format: date-time
+ *                 example: "2026-06-15T10:00:00.000Z"
+ *               sedeId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0f"
+ *               especialidadId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c10"
+ *               practicaId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c11"
+ *     responses:
+ *       201:
+ *         description: Turno reservado exitosamente
+ *       400:
+ *         description: Error de validación o el médico no está disponible
+ *       404:
+ *         description: Médico no encontrado
+ */
 router.post("/",
   validarSchema(turnoSchema),
   (req, res) => turnoController.altaTurno(req, res)
 );
+
+/**
+ * @openapi
+ * /turnos/{turnoId}/paciente:
+ *   delete:
+ *     summary: Cancelar un turno (por el paciente)
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno a cancelar
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [pacienteId]
+ *             properties:
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
+ *               motivo:
+ *                 type: string
+ *                 example: "No puedo asistir"
+ *     responses:
+ *       200:
+ *         description: Turno cancelado exitosamente
+ *       400:
+ *         description: No se puede cancelar con menos de 1 hora de anticipación
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPaciente(req, res));
+/**
+ * @openapi
+ * /turnos/{turnoId}/medico:
+ *   delete:
+ *     summary: Cancelar un turno (por el médico)
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [medicoId]
+ *             properties:
+ *               medicoId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0d"
+ *               motivo:
+ *                 type: string
+ *                 example: "Emergencia médica"
+ *     responses:
+ *       200:
+ *         description: Turno cancelado exitosamente
+ *       400:
+ *         description: No se puede cancelar con menos de 1 hora de anticipación
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedico(req, res));
 
+/**
+ * @openapi
+ * /turnos/{turnoId}/cambio-fecha/paciente:
+ *   patch:
+ *     summary: Cambiar la fecha de un turno (por el paciente)
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [pacienteId, nuevaFechaHora]
+ *             properties:
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
+ *               nuevaFechaHora:
+ *                 type: string
+ *                 format: date-time
+ *                 example: "2026-06-20T11:00:00.000Z"
+ *     responses:
+ *       200:
+ *         description: Fecha del turno actualizada
+ *       400:
+ *         description: Error de validación o disponibilidad
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.patch("/:turnoId/cambio-fecha/paciente",
   validarSchema(solicitudCambioFechaPacienteSchema),
   (req, res) => turnoController.cambiarFechaPaciente(req, res)
 );
+
+/**
+ * @openapi
+ * /turnos/{turnoId}/solicitud-cambio-fecha/medico:
+ *   post:
+ *     summary: El médico propone un cambio de fecha al paciente
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [medicoId, nuevaFechaHora]
+ *             properties:
+ *               medicoId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0d"
+ *               nuevaFechaHora:
+ *                 type: string
+ *                 format: date-time
+ *                 example: "2026-06-20T11:00:00.000Z"
+ *     responses:
+ *       200:
+ *         description: Solicitud de cambio enviada al paciente
+ *       400:
+ *         description: Ya existe una solicitud pendiente o error de validación
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.post("/:turnoId/solicitud-cambio-fecha/medico",
   validarSchema(solicitudCambioFechaMedicoSchema),
   (req, res) => turnoController.proponerCambioFechaMedico(req, res)
 );
+
+/**
+ * @openapi
+ * /turnos/{turnoId}/solicitud-cambio-fecha/confirmar/paciente:
+ *   patch:
+ *     summary: El paciente confirma la propuesta de cambio de fecha del médico
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [pacienteId]
+ *             properties:
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
+ *     responses:
+ *       200:
+ *         description: Cambio de fecha confirmado
+ *       400:
+ *         description: No hay solicitud pendiente o error de validación
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.patch("/:turnoId/solicitud-cambio-fecha/confirmar/paciente",
   validarSchema(confirmarRechazarPacienteSchema),
   (req, res) => turnoController.confirmarCambioFechaPaciente(req, res)
 );
+
+/**
+ * @openapi
+ * /turnos/{turnoId}/solicitud-cambio-fecha/rechazar/paciente:
+ *   patch:
+ *     summary: El paciente rechaza la propuesta de cambio de fecha del médico
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [pacienteId]
+ *             properties:
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
+ *     responses:
+ *       200:
+ *         description: Cambio de fecha rechazado
+ *       400:
+ *         description: No hay solicitud pendiente
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   validarSchema(confirmarRechazarPacienteSchema),
   (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
