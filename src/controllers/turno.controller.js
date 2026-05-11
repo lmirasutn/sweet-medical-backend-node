@@ -18,7 +18,7 @@ export class TurnoController {
     }
 
     async altaTurno(req, res) {
-        const { medicoId, pacienteId, fechaHora } = req.body;
+        const { medicoId, pacienteId, fechaHora } = req.validatedBody;
         try {
             const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora);
             res.status(201).json({ turno: turnoCreado });
@@ -72,7 +72,7 @@ export class TurnoController {
 
     async cambiarFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId, nuevaFechaHora } = req.body;
+        const { pacienteId, nuevaFechaHora } = req.validatedBody;
         try {
             const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevaFechaHora);
             res.status(200).json({ turno });
@@ -87,7 +87,7 @@ export class TurnoController {
 
     async proponerCambioFechaMedico(req, res) {
         const { turnoId } = req.params;
-        const { medicoId, nuevaFechaHora } = req.body;
+        const { medicoId, nuevaFechaHora } = req.validatedBody;
         try {
             const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, medicoId, nuevaFechaHora);
             res.status(200).json({ turno });
@@ -102,7 +102,7 @@ export class TurnoController {
 
     async confirmarCambioFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId } = req.body;
+        const { pacienteId } = req.validatedBody;
         try {
             const turno = await this.turnoService.confirmarCambioFechaPaciente(turnoId, pacienteId);
             res.status(200).json({ turno });
@@ -117,7 +117,7 @@ export class TurnoController {
 
     async rechazarCambioFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId } = req.body;
+        const { pacienteId } = req.validatedBody;
         try {
             const turno = await this.turnoService.rechazarCambioFechaPaciente(turnoId, pacienteId);
             res.status(200).json({ turno });
@@ -133,7 +133,7 @@ export class TurnoController {
     async buscarTurnosConCobertura(req, res) {
         const { pacienteId } = req.params;
         try {
-            const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, req.query);
+            const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, req.validatedQuery);
             res.status(200).json(resultado);
         } catch (error) {
             if (error.message === "Paciente no encontrado") {

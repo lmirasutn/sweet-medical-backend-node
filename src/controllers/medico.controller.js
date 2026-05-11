@@ -88,7 +88,7 @@ export class MedicoController {
 
     async crearDisponibilidad(req, res) {
         const { medicoId } = req.params;
-        const { nuevaDisponibilidad } = req.body;
+        const { nuevaDisponibilidad } = req.validatedBody;
         try {
             const disponibilidad = await this.MedicoService.crearDisponibilidad(medicoId, nuevaDisponibilidad);
             res.status(201).json(disponibilidad);
@@ -99,7 +99,7 @@ export class MedicoController {
 
     async editarDisponibilidad(req, res) {
         const { medicoId, disponibilidadId } = req.params;
-        const { nuevaDisponibilidad } = req.body;
+        const { nuevaDisponibilidad } = req.validatedBody;
         try {
             const disponibilidad = await this.MedicoService.editarDisponibilidad(
                 medicoId,

@@ -4,6 +4,7 @@ import { Turno } from '../models/turno.model.js';
 import { EstadoTurno } from '../enums/estadoTurno.enum.js';
 
 const DIAS_SEMANA = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+const HORIZONTE_DIAS = 30;
 
 export class Agenda {
     constructor({ turnoRepository = TurnoRepository.instance() } = {}) {
@@ -50,7 +51,9 @@ export class Agenda {
     #generarSlots(disponibilidad, duracionMins) {
         const slots = [];
         const ahora = dayjs();
-        const horizonte = dayjs(disponibilidad.fechaFin).endOf('day');
+        const horizonte = disponibilidad.fechaFin
+            ? dayjs(disponibilidad.fechaFin).endOf('day')
+            : ahora.add(HORIZONTE_DIAS, 'day').endOf('day');
         let fecha = ahora.startOf('day');
 
         while (fecha.valueOf() <= horizonte.valueOf()) {

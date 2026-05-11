@@ -117,7 +117,8 @@ export class MedicoService {
         const disponibilidadAGuardar = {
             diaSemana: nueva.diaSemana,
             horaInicio: nueva.horaDesde.format("HH:mm"),
-            horaFin: nueva.horaHasta.format("HH:mm")
+            horaFin: nueva.horaHasta.format("HH:mm"),
+            fechaFin: new Date(datos.fechaFin)
         };
 
         medico.disponibilidades.push(disponibilidadAGuardar);
@@ -155,7 +156,8 @@ export class MedicoService {
                     _id: d._id,
                     diaSemana: nueva.diaSemana,
                     horaInicio: nueva.horaDesde.format("HH:mm"),
-                    horaFin: nueva.horaHasta.format("HH:mm")
+                    horaFin: nueva.horaHasta.format("HH:mm"),
+                    fechaFin: new Date(nuevaDisponibilidad.fechaFin)
                 };
             }
             return d;

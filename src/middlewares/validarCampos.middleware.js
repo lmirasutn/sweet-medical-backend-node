@@ -10,6 +10,10 @@ export const validarSchema = (schema, source = 'body') => (req, res, next) => {
     }, {});
     return res.status(400).json({ error: errors });
   }
-  req[source] = result.data;
+  
+  // Para query, usar validatedQuery; para body, usar validated<Capitalized>; etc.
+  const targetKey = source === 'query' ? 'validatedQuery' : `validated${source.charAt(0).toUpperCase() + source.slice(1)}`;
+  req[targetKey] = result.data;
+  
   next();
 };
