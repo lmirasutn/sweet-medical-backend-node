@@ -186,11 +186,15 @@ export class TurnoService {
         return turnoActualizado;
     }
 
-    async consultarDisponibilidad(medicoId, { tipoServicio, servicioId, fechaDesde, fechaHasta, page, limit }) {
-        const filtros = { medicoId, fechaDesde, fechaHasta, page, limit };
-        if (tipoServicio === 'especialidad') filtros.especialidadId = servicioId;
-        else filtros.practicaId = servicioId;
-        return await this.turnoRepository.buscarDisponibles(filtros);
+    async consultarDisponibilidad(medicoId, { especialidadId, practicaId, fechaDesde, fechaHasta, page, limit }) {
+        const medico = await this.medicoRepository.findById(medicoId);
+        if (especialidadId && !medico.especialidades.some(e => e._id.toString() === especialidadId)) {
+            throw new Error('El médico no tiene esa especialidad');
+        }
+        if (practicaId && !medico.practicas.some(p => p._id.toString() === practicaId)) {
+            throw new Error('El médico no tiene esa práctica');
+        }
+        return await this.turnoRepository.buscarDisponibles({ medicoId, especialidadId, practicaId, fechaDesde, fechaHasta, page, limit });
     }
 
     async marcarRealizado(turnoId) {

@@ -724,7 +724,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/medicos/:medicoId/disponibilidad?tipoServicio=especialidad&servicioId=<_id>&fechaDesde=2026-05-12&fechaHasta=2026-12-31&page=1&limit=10",
+              "raw": "{{baseUrl}}/medicos/:medicoId/disponibilidad?especialidadId=<_id>&fechaDesde=2026-05-12&fechaHasta=2026-12-31&page=1&limit=10",
               "host": ["{{baseUrl}}"],
               "path": ["medicos", ":medicoId", "disponibilidad"],
               "variable": [
@@ -734,8 +734,8 @@
                 }
               ],
               "query": [
-                { "key": "tipoServicio", "value": "especialidad" },
-                { "key": "servicioId", "value": "<_id>" },
+                { "key": "especialidadId", "value": "<_id>", "description": "O usar practicaId" },
+                { "key": "practicaId", "value": "", "disabled": true },
                 { "key": "fechaDesde", "value": "2026-05-12" },
                 { "key": "fechaHasta", "value": "2026-12-31" },
                 { "key": "page", "value": "1" },
