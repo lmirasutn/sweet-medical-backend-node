@@ -3,6 +3,7 @@ import { TurnoRepository } from '../repositories/turno.repository.js';
 import { Turno } from '../models/turno.model.js';
 import { EstadoTurno } from '../enums/estadoTurno.enum.js';
 import { DisponibilidadHoraria } from '../models/disponibilidadHoraria.model.js';
+import { ConflictError } from '../error/appError.js';
 
 const DIAS_SEMANA = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
 const HORIZONTE_DIAS = 30;
@@ -29,8 +30,15 @@ export class Agenda {
         const costo = esEspecialidad ? (servicio.costoConsulta ?? 0) : (servicio.costo ?? 0);
         const duracion = servicio.duracionTurnoEnMins ?? 30;
 
+        const slots = this.#generarSlots(disponibilidad, duracion);
+
+        for (const slot of slots) {
+            const existente = await this.turnoRepository.findDisponibleByMedicoAndFechaHora(medico._id, slot.toDate());
+            if (existente) throw new ConflictError('Ya existe una agenda con horario solapado para ese médico');
+        }
+
         const turnos = [];
-        for (const slot of this.#generarSlots(disponibilidad, duracion)) {
+        for (const slot of slots) {
             const turno = new Turno(
                 medico._id, null, slot.toDate(),
                 sedeId, especialidadId, practicaId,
