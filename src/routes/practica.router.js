@@ -47,47 +47,6 @@ router.post('/', (req, res) => practicaController.crear(req, res));
 
 /**
  * @openapi
- * /practicas:
- *   get:
- *     summary: Obtener todas las prácticas
- *     tags: [Prácticas]
- *     responses:
- *       200:
- *         description: Lista de prácticas
- *   post:
- *     summary: Crear una práctica
- *     tags: [Prácticas]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [codigo, nombre]
- *             properties:
- *               codigo:
- *                 type: string
- *                 example: "ECG001"
- *               nombre:
- *                 type: string
- *                 example: "Electrocardiograma"
- *               duracionTurnoEnMins:
- *                 type: number
- *                 example: 20
- *               costo:
- *                 type: number
- *                 example: 3000
- *     responses:
- *       201:
- *         description: Práctica creada
- *       400:
- *         description: Error de validación
- */
-router.get('/', (req, res) => practicaController.obtenerTodos(req, res));
-router.post('/', (req, res) => practicaController.crear(req, res));
-
-/**
- * @openapi
  * /practicas/{practicaId}:
  *   get:
  *     summary: Obtener una práctica por ID

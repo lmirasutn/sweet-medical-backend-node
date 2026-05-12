@@ -1,8 +1,6 @@
 import express from "express";
-//swagger
-import swaggerUi from "swagger-ui-express";           
-import { swaggerSpec } from "./src/config/swagger.js"; 
-
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./src/config/swagger.js";
 import medicoRouter from "./src/routes/medico.router.js";
 import turnoRouter from "./src/routes/turno.router.js"
 import healthRouter from "./src/routes/health.router.js";
@@ -16,9 +14,7 @@ import sedeRouter from "./src/routes/sede.router.js";
 
 const app = express();
 app.use(express.json());
-
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
 app.use("/medicos", medicoRouter);
 app.use("/turnos", turnoRouter);
 app.use("/", healthRouter);

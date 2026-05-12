@@ -39,7 +39,6 @@ const sedeController = new SedeController();
 router.get('/', (req, res) => sedeController.obtenerTodos(req, res));
 router.post('/', (req, res) => sedeController.crear(req, res));
 
-
 /**
  * @openapi
  * /sedes/{sedeId}:

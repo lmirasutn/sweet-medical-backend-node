@@ -13,36 +13,6 @@ const pacienteController = new PacienteController();
  *     responses:
  *       200:
  *         description: Lista de pacientes
- */
-router.get('/', (req, res) =>
-    pacienteController.obtenerTodos(req, res)
-);
-
-/**
- * @openapi
- * /pacientes/{pacienteId}:
- *   get:
- *     summary: Obtener un paciente por ID
- *     tags: [Pacientes]
- *     parameters:
- *       - in: path
- *         name: pacienteId
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Datos del paciente
- *       404:
- *         description: Paciente no encontrado
- */
-router.get('/:pacienteId', (req, res) =>
-    pacienteController.obtenerPorId(req, res)
-);
-
-/**
- * @openapi
- * /pacientes:
  *   post:
  *     summary: Crear un paciente
  *     tags: [Pacientes]
@@ -78,6 +48,9 @@ router.get('/:pacienteId', (req, res) =>
  *       400:
  *         description: Nombre de usuario o DNI ya en uso
  */
+router.get('/', (req, res) =>
+    pacienteController.obtenerTodos(req, res)
+);
 router.post('/', (req, res) =>
     pacienteController.crear(req, res)
 );
@@ -85,6 +58,20 @@ router.post('/', (req, res) =>
 /**
  * @openapi
  * /pacientes/{pacienteId}:
+ *   get:
+ *     summary: Obtener un paciente por ID
+ *     tags: [Pacientes]
+ *     parameters:
+ *       - in: path
+ *         name: pacienteId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Datos del paciente
+ *       404:
+ *         description: Paciente no encontrado
  *   patch:
  *     summary: Actualizar datos de un paciente
  *     tags: [Pacientes]
@@ -111,14 +98,6 @@ router.post('/', (req, res) =>
  *         description: Paciente actualizado
  *       404:
  *         description: Paciente no encontrado
- */
-router.patch('/:pacienteId', (req, res) =>
-    pacienteController.actualizar(req, res)
-);
-
-/**
- * @openapi
- * /pacientes/{pacienteId}:
  *   delete:
  *     summary: Eliminar un paciente
  *     tags: [Pacientes]
@@ -134,6 +113,12 @@ router.patch('/:pacienteId', (req, res) =>
  *       404:
  *         description: Paciente no encontrado
  */
+router.get('/:pacienteId', (req, res) =>
+    pacienteController.obtenerPorId(req, res)
+);
+router.patch('/:pacienteId', (req, res) =>
+    pacienteController.actualizar(req, res)
+);
 router.delete('/:pacienteId', (req, res) =>
     pacienteController.eliminar(req, res)
 );

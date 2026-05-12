@@ -14,9 +14,82 @@ const turnoController = new TurnoController();
 
 /**
  * @openapi
+ * /turnos/buscar/{pacienteId}:
+ *   get:
+ *     summary: Buscar turnos disponibles con cobertura de obra social del paciente
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: pacienteId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: medicoId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: especialidadId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: practicaId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sedeId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: fechaDesde
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: "2026-06-01"
+ *       - in: query
+ *         name: fechaHasta
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: "2026-06-30"
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [fechaHora, costo]
+ *           default: fechaHora
+ *       - in: query
+ *         name: sortOrder
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: asc
+ *     responses:
+ *       200:
+ *         description: Lista paginada de turnos con cobertura calculada
+ *       404:
+ *         description: Paciente no encontrado
+ */
+router.get("/buscar/:pacienteId",
+  validarSchema(busquedaTurnoSchema, 'query'),
+  (req, res) => turnoController.buscarTurnosConCobertura(req, res)
+);
+
+/**
+ * @openapi
  * /turnos:
  *   post:
- *     summary: Reservar un turno
+ *     summary: Reservar un turno (alta de turno por el paciente)
  *     tags: [Turnos]
  *     requestBody:
  *       required: true
@@ -24,34 +97,22 @@ const turnoController = new TurnoController();
  *         application/json:
  *           schema:
  *             type: object
- *             required: [medicoId, pacienteId, fechaHora]
+ *             required: [turnoId, pacienteId]
  *             properties:
- *               medicoId:
+ *               turnoId:
  *                 type: string
+ *                 description: ID del turno disponible obtenido del buscador
  *                 example: "664f1a2b3c4d5e6f7a8b9c0d"
  *               pacienteId:
  *                 type: string
  *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
- *               fechaHora:
- *                 type: string
- *                 format: date-time
- *                 example: "2026-06-15T10:00:00.000Z"
- *               sedeId:
- *                 type: string
- *                 example: "664f1a2b3c4d5e6f7a8b9c0f"
- *               especialidadId:
- *                 type: string
- *                 example: "664f1a2b3c4d5e6f7a8b9c10"
- *               practicaId:
- *                 type: string
- *                 example: "664f1a2b3c4d5e6f7a8b9c11"
  *     responses:
  *       201:
  *         description: Turno reservado exitosamente
  *       400:
- *         description: Error de validación o el médico no está disponible
+ *         description: El turno no está disponible
  *       404:
- *         description: Médico no encontrado
+ *         description: Turno no encontrado
  */
 router.post("/",
   validarSchema(turnoSchema),
@@ -70,7 +131,6 @@ router.post("/",
  *         required: true
  *         schema:
  *           type: string
- *         description: ID del turno a cancelar
  *     requestBody:
  *       required: true
  *       content:
@@ -94,6 +154,7 @@ router.post("/",
  *         description: Turno no encontrado
  */
 router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPaciente(req, res));
+
 /**
  * @openapi
  * /turnos/{turnoId}/medico:
@@ -148,15 +209,15 @@ router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedic
  *         application/json:
  *           schema:
  *             type: object
- *             required: [pacienteId, nuevaFechaHora]
+ *             required: [pacienteId, nuevoTurnoId]
  *             properties:
  *               pacienteId:
  *                 type: string
  *                 example: "664f1a2b3c4d5e6f7a8b9c0e"
- *               nuevaFechaHora:
+ *               nuevoTurnoId:
  *                 type: string
- *                 format: date-time
- *                 example: "2026-06-20T11:00:00.000Z"
+ *                 description: ID del turno disponible al que se quiere cambiar
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0f"
  *     responses:
  *       200:
  *         description: Fecha del turno actualizada
@@ -188,15 +249,12 @@ router.patch("/:turnoId/cambio-fecha/paciente",
  *         application/json:
  *           schema:
  *             type: object
- *             required: [medicoId, nuevaFechaHora]
+ *             required: [nuevoTurnoId]
  *             properties:
- *               medicoId:
+ *               nuevoTurnoId:
  *                 type: string
- *                 example: "664f1a2b3c4d5e6f7a8b9c0d"
- *               nuevaFechaHora:
- *                 type: string
- *                 format: date-time
- *                 example: "2026-06-20T11:00:00.000Z"
+ *                 description: ID del turno disponible propuesto
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0f"
  *     responses:
  *       200:
  *         description: Solicitud de cambio enviada al paciente
@@ -282,11 +340,26 @@ router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
 );
 
+/**
+ * @openapi
+ * /turnos/{turnoId}/realizado:
+ *   patch:
+ *     summary: Marcar un turno como realizado (por el médico)
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Turno marcado como realizado
+ *       400:
+ *         description: Solo se puede marcar como realizado un turno reservado
+ *       404:
+ *         description: Turno no encontrado
+ */
 router.patch("/:turnoId/realizado", (req, res) => turnoController.marcarRealizado(req, res));
-
-router.get("/buscar/:pacienteId",
-  validarSchema(busquedaTurnoSchema, 'query'),
-  (req, res) => turnoController.buscarTurnosConCobertura(req, res)
-);
 
 export default router;

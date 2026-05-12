@@ -22,7 +22,7 @@ const notificacionController = new NotificacionController();
  *       400:
  *         description: usuarioId requerido
  */
-router.get("/sin-leer/:usuarioId", (req, res) => 
+router.get("/sin-leer/:usuarioId", (req, res) =>
     notificacionController.obtenerSinLeer(req, res)
 );
 

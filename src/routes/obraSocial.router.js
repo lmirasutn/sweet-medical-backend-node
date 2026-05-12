@@ -44,7 +44,6 @@ const obraSocialController = new ObraSocialController();
 router.get('/', (req, res) => obraSocialController.obtenerTodos(req, res));
 router.post('/', (req, res) => obraSocialController.crear(req, res));
 
-
 /**
  * @openapi
  * /obras-sociales/{obraSocialId}:
