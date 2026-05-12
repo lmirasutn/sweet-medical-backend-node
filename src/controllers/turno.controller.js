@@ -129,6 +129,20 @@ export class TurnoController {
         }
     }
 
+    async marcarRealizado(req, res) {
+        const { turnoId } = req.params;
+        try {
+            const turno = await this.turnoService.marcarRealizado(turnoId);
+            res.status(200).json({ turno });
+        } catch (error) {
+            if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
     async buscarTurnosConCobertura(req, res) {
         const { pacienteId } = req.params;
         try {

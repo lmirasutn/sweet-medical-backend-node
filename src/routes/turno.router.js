@@ -36,6 +36,8 @@ router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
 );
 
+router.patch("/:turnoId/realizado", (req, res) => turnoController.marcarRealizado(req, res));
+
 router.get("/buscar/:pacienteId",
   validarSchema(busquedaTurnoSchema, 'query'),
   (req, res) => turnoController.buscarTurnosConCobertura(req, res)

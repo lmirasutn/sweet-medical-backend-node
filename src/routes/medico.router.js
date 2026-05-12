@@ -2,6 +2,7 @@ import express from "express";
 import { MedicoController } from "../controllers/medico.controller.js";
 import { validarSchema } from "../middlewares/validarCampos.middleware.js";
 import { agendaSchema } from "../schemas/validation/agenda.schema.js";
+import { disponibilidadMedicoSchema } from "../schemas/validation/disponibilidadMedico.schema.js";
 
 const router = express.Router();
 const medicoController = new MedicoController();
@@ -63,6 +64,11 @@ router.delete("/:medicoId/sedes/:sedeId", (req, res) =>
 
 router.get("/:medicoId/turnos", (req, res) =>
   medicoController.obtenerHistorialTurnos(req, res)
+);
+
+router.get("/:medicoId/disponibilidad",
+  validarSchema(disponibilidadMedicoSchema, 'query'),
+  (req, res) => medicoController.consultarDisponibilidad(req, res)
 );
 
 export default router;
