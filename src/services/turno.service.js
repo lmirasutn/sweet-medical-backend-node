@@ -19,7 +19,12 @@ import { Turno } from "../models/turno.model.js";
 import dayjs from "dayjs";
 
 export class TurnoService {
-    constructor({ turnoRepository = TurnoRepository.instance(), medicoRepository = MedicoRepository.instance(), pacienteRepository = PacienteRepository.instance(), notificacionRepository = NotificacionRepository.instance() } = {}) {
+    constructor({
+        turnoRepository = TurnoRepository.instance(),
+        medicoRepository = MedicoRepository.instance(),
+        pacienteRepository = PacienteRepository.instance(),
+        notificacionRepository = NotificacionRepository.instance()
+    } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoRepository = medicoRepository;
         this.pacienteRepository = pacienteRepository;
@@ -64,88 +69,56 @@ export class TurnoService {
         return this._instance;
     }
 
-    async altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId) {
-        const medico = await this.medicoRepository.findById(medicoId);
+    async altaTurno(turnoId, pacienteId) {
+        const turno = await this.turnoRepository.findById(turnoId);
+        if (turno.estado !== EstadoTurno.DISPONIBLE) throw new Error("El turno no está disponible");
 
-        if (especialidadId && !medico.especialidades.some(e => e._id.toString() === especialidadId)) {
-            throw new Error("El médico no tiene esa especialidad");
-        }
-        if (practicaId && !medico.practicas.some(p => p._id.toString() === practicaId)) {
-            throw new Error("El médico no tiene esa práctica");
-        }
-        if (sedeId && !medico.sedes.some(s => s._id.toString() === sedeId)) {
-            throw new Error("El médico no atiende en esa sede");
-        }
+        turno.paciente = pacienteId;
+        turno.estado = EstadoTurno.RESERVADO;
 
-        const fecha = dayjs(fechaHora);
-        if (fecha.isBefore(dayjs())) throw new Error("No se puede reservar un turno en una fecha pasada");
-
-        if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
-
-        const turnoExistente = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, fechaHora);
-        if (turnoExistente) throw new Error("El médico ya tiene un turno asignado en ese horario");
-
-        const nuevoTurno = new Turno(medicoId, pacienteId, new Date(fechaHora), sedeId, especialidadId, practicaId, EstadoTurno.RESERVADO, [], 0);
-        return await this.turnoRepository.create(nuevoTurno);
+        const turnoGuardado = await this.turnoRepository.save(turno);
+        await this.turnoRepository.deleteDisponiblesByMedicoAndFechaHora(turno.medico, turno.fechaHora);
+        return turnoGuardado;
     }
 
-    medicoEstaDisponible(medico, fecha) {
-        const diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-        const diaSemana = diasSemana[fecha.day()];
-        const hora = fecha.format("HH:mm");
-        return medico.disponibilidades.some(d =>
-            d.diaSemana === diaSemana &&
-            d.horaInicio <= hora &&
-            d.horaFin > hora
-        );
-    }
-
-    async cambiarFechaPaciente(turnoId, pacienteId, nuevaFechaHora) {
+    async cambiarFechaPaciente(turnoId, pacienteId, nuevoTurnoId) {
         const turno = await this.turnoRepository.findById(turnoId);
         if (turno.paciente.toString() !== pacienteId) throw new Error("El paciente no pertenece a este turno");
         if (turno.estado !== EstadoTurno.RESERVADO) throw new Error("Solo se puede cambiar un turno reservado");
         if (dayjs(turno.fechaHora).diff(dayjs(), 'minute') <= 60) throw new Error("No se puede cambiar el turno con menos de 1 hora de anticipación");
 
-        const fecha = dayjs(nuevaFechaHora);
-        if (fecha.isBefore(dayjs())) throw new Error("La nueva fecha debe ser futura");
+        const turnoNuevo = await this.turnoRepository.findById(nuevoTurnoId);
+        if (turnoNuevo.estado !== EstadoTurno.DISPONIBLE) throw new Error("El turno seleccionado no está disponible");
+        if (dayjs(turnoNuevo.fechaHora).isBefore(dayjs())) throw new Error("La nueva fecha debe ser futura");
 
         const medico = await this.medicoRepository.findById(turno.medico);
-        if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
-
-        const turnoConflicto = await this.turnoRepository.findByMedicoAndFechaHora(turno.medico, nuevaFechaHora);
-        if (turnoConflicto && turnoConflicto._id.toString() !== turnoId) throw new Error("El médico ya tiene un turno en ese horario");
-
         const fechaOriginal = turno.fechaHora;
-        turno.fechaHora = new Date(nuevaFechaHora);
+        turno.fechaHora = turnoNuevo.fechaHora;
         const turnoActualizado = await this.turnoRepository.save(turno);
+        await this.turnoRepository.deleteDisponiblesByMedicoAndFechaHora(turno.medico, turnoNuevo.fechaHora);
 
         await this.notificacionRepository.create({
             destinatario: medico.usuario._id,
             remitente: await this.#usuarioIdDePaciente(turno.paciente),
-            mensaje: `El paciente cambió el turno del ${dayjs(fechaOriginal).format("DD/MM/YYYY HH:mm")} al ${fecha.format("DD/MM/YYYY HH:mm")}`,
+            mensaje: `El paciente cambió el turno del ${dayjs(fechaOriginal).format("DD/MM/YYYY HH:mm")} al ${dayjs(turnoNuevo.fechaHora).format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
 
         return turnoActualizado;
     }
 
-    async proponerCambioFechaMedico(turnoId, medicoId, nuevaFechaHora) {
+    async proponerCambioFechaMedico(turnoId, nuevoTurnoId) {
         const turno = await this.turnoRepository.findById(turnoId);
-        if (turno.medico.toString() !== medicoId) throw new Error("El médico no pertenece a este turno");
         if (turno.estado !== EstadoTurno.RESERVADO) throw new Error("Solo se puede solicitar cambio en turnos reservados");
         if (turno.solicitudCambioFecha?.estado === EstadoSolicitudCambio.PENDIENTE) throw new Error("Ya existe una solicitud de cambio pendiente");
 
-        const fecha = dayjs(nuevaFechaHora);
-        if (fecha.isBefore(dayjs())) throw new Error("La nueva fecha debe ser futura");
+        const turnoNuevo = await this.turnoRepository.findById(nuevoTurnoId);
+        if (turnoNuevo.estado !== EstadoTurno.DISPONIBLE) throw new Error("El turno seleccionado no está disponible");
+        if (dayjs(turnoNuevo.fechaHora).isBefore(dayjs())) throw new Error("La nueva fecha debe ser futura");
 
-        const medico = await this.medicoRepository.findById(medicoId);
-        if (!this.medicoEstaDisponible(medico, fecha)) throw new Error("El médico no está disponible en ese horario");
-
-        const turnoConflicto = await this.turnoRepository.findByMedicoAndFechaHora(medicoId, nuevaFechaHora);
-        if (turnoConflicto && turnoConflicto._id.toString() !== turnoId) throw new Error("El médico ya tiene un turno en ese horario");
-
+        const medico = await this.medicoRepository.findById(turno.medico);
         turno.solicitudCambioFecha = {
-            nuevaFechaHora: new Date(nuevaFechaHora),
+            nuevaFechaHora: turnoNuevo.fechaHora,
             solicitante: 'MEDICO',
             estado: EstadoSolicitudCambio.PENDIENTE
         };
@@ -154,7 +127,7 @@ export class TurnoService {
         await this.notificacionRepository.create({
             destinatario: await this.#usuarioIdDePaciente(turno.paciente),
             remitente: medico.usuario._id,
-            mensaje: `El médico propone cambiar el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")} al ${fecha.format("DD/MM/YYYY HH:mm")}`,
+            mensaje: `El médico propone cambiar el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")} al ${dayjs(turnoNuevo.fechaHora).format("DD/MM/YYYY HH:mm")}`,
             fechaHoraCreacion: new Date()
         });
 
@@ -170,16 +143,17 @@ export class TurnoService {
         if (turno.solicitudCambioFecha.solicitante !== 'MEDICO') throw new Error("No hay propuesta del médico pendiente de confirmación");
 
         const nuevaFecha = dayjs(turno.solicitudCambioFecha.nuevaFechaHora);
+        const nuevaFechaHora = turno.solicitudCambioFecha.nuevaFechaHora;
+
+        const turnoDisponible = await this.turnoRepository.findDisponibleByMedicoAndFechaHora(turno.medico, nuevaFechaHora);
+        if (!turnoDisponible) throw new Error("El médico ya no está disponible en ese horario");
+
         const medico = await this.medicoRepository.findById(turno.medico);
-        if (!this.medicoEstaDisponible(medico, nuevaFecha)) throw new Error("El médico ya no está disponible en ese horario");
-
-        const turnoConflicto = await this.turnoRepository.findByMedicoAndFechaHora(turno.medico, turno.solicitudCambioFecha.nuevaFechaHora);
-        if (turnoConflicto && turnoConflicto._id.toString() !== turnoId) throw new Error("El médico ya tiene un turno en ese horario");
-
         const fechaOriginal = turno.fechaHora;
-        turno.fechaHora = turno.solicitudCambioFecha.nuevaFechaHora;
+        turno.fechaHora = nuevaFechaHora;
         turno.solicitudCambioFecha.estado = EstadoSolicitudCambio.CONFIRMADA;
         const turnoActualizado = await this.turnoRepository.save(turno);
+        await this.turnoRepository.deleteDisponiblesByMedicoAndFechaHora(turno.medico, nuevaFechaHora);
 
         await this.notificacionRepository.create({
             destinatario: medico.usuario._id,

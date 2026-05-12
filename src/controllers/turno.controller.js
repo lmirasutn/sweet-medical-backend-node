@@ -1,4 +1,5 @@
 import { TurnoService } from "../services/turno.service.js";
+import { BusquedaTurnoService } from "../services/busquedaTurno.service.js";
 /*
 req y res son objetos de Express:
 
@@ -8,24 +9,27 @@ El flujo correcto es:
 cliente → request → controller → llama al service → devuelve resultado → controller → response → cliente
 */
 export class TurnoController {
-    constructor({ turnoService = TurnoService.instance() } = {}) {
+    constructor({
+        turnoService = TurnoService.instance(),
+        busquedaTurnoService = BusquedaTurnoService.instance()
+    } = {}) {
         this.turnoService = turnoService;
+        this.busquedaTurnoService = busquedaTurnoService;
     }
 
     async altaTurno(req, res) {
-        const { medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId } = req.body;
+        const { turnoId, pacienteId } = req.validatedBody;
         try {
-            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora, sedeId, especialidadId, practicaId);
+            const turnoCreado = await this.turnoService.altaTurno(turnoId, pacienteId);
             res.status(201).json({ turno: turnoCreado });
         } catch (error) {
-            if (error.message === "Médico no encontrado") {
+            if (error.message === "Turno no encontrado") {
                 res.status(404).json({ error: error.message });
             } else {
                 res.status(400).json({ error: error.message });
             }
         }
     }
-
 
     /*
     Para llamar al service con bajaTurno usamos try catch porque el service puede tirar errores con throw new Error(...):
@@ -67,9 +71,9 @@ export class TurnoController {
 
     async cambiarFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId, nuevaFechaHora } = req.body;
+        const { pacienteId, nuevoTurnoId } = req.validatedBody;
         try {
-            const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevaFechaHora);
+            const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevoTurnoId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
@@ -82,9 +86,9 @@ export class TurnoController {
 
     async proponerCambioFechaMedico(req, res) {
         const { turnoId } = req.params;
-        const { medicoId, nuevaFechaHora } = req.body;
+        const { nuevoTurnoId } = req.validatedBody;
         try {
-            const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, medicoId, nuevaFechaHora);
+            const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, nuevoTurnoId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
@@ -97,7 +101,7 @@ export class TurnoController {
 
     async confirmarCambioFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId } = req.body;
+        const { pacienteId } = req.validatedBody;
         try {
             const turno = await this.turnoService.confirmarCambioFechaPaciente(turnoId, pacienteId);
             res.status(200).json({ turno });
@@ -112,12 +116,26 @@ export class TurnoController {
 
     async rechazarCambioFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId } = req.body;
+        const { pacienteId } = req.validatedBody;
         try {
             const turno = await this.turnoService.rechazarCambioFechaPaciente(turnoId, pacienteId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
+                res.status(404).json({ error: error.message });
+            } else {
+                res.status(400).json({ error: error.message });
+            }
+        }
+    }
+
+    async buscarTurnosConCobertura(req, res) {
+        const { pacienteId } = req.params;
+        try {
+            const resultado = await this.busquedaTurnoService.buscarTurnosConCobertura(pacienteId, req.validatedQuery);
+            res.status(200).json(resultado);
+        } catch (error) {
+            if (error.message === "Paciente no encontrado") {
                 res.status(404).json({ error: error.message });
             } else {
                 res.status(400).json({ error: error.message });
