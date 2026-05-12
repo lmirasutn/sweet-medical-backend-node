@@ -65,7 +65,7 @@ export class MedicoController {
 
     async crearAgenda(req, res) {
         const { medicoId } = req.params;
-        const { tipoServicio, servicioId, disponibilidad } = req.body;
+        const { tipoServicio, servicioId, disponibilidad } = req.validatedBody;
         try {
             const turnos = await this.MedicoService.crearAgenda(medicoId, tipoServicio, servicioId, disponibilidad);
             res.status(201).json(turnos);
