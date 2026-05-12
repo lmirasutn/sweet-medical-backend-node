@@ -27,6 +27,7 @@ export class BusquedaTurnoService {
             const costoPaciente = this.#calcularCostoPaciente(costoBase, cobertura);
 
             return {
+                _id: turno._id,
                 medico: { _id: turno.medico._id, nombre: turno.medico.nombre, matricula: turno.medico.matricula },
                 especialidad: turno.especialidad ? { _id: turno.especialidad._id, nombre: turno.especialidad.nombre } : null,
                 practica: turno.practica ? { _id: turno.practica._id, nombre: turno.practica.nombre } : null,

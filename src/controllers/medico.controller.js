@@ -61,62 +61,14 @@ export class MedicoController {
         }
     }
 
-    // ── CRUD Disponibilidades ─────────────────────────────────────────────────
+    // ── Agenda ────────────────────────────────────────────────────────────────
 
-    async obtenerDisponibilidades(req, res) {
+    async crearAgenda(req, res) {
         const { medicoId } = req.params;
+        const { tipoServicio, servicioId, disponibilidad } = req.body;
         try {
-            const disponibilidades = await this.MedicoService.obtenerDisponibilidades(medicoId);
-            res.status(200).json(disponibilidades);
-        } catch (error) {
-            res.status(404).json({ error: error.message });
-        }
-    }
-
-    async obtenerDisponibilidadPorId(req, res) {
-        const { medicoId, disponibilidadId } = req.params;
-        try {
-            const disponibilidad = await this.MedicoService.obtenerDisponibilidadPorId(
-                medicoId,
-                disponibilidadId
-            );
-            res.status(200).json(disponibilidad);
-        } catch (error) {
-            res.status(error.message.includes('no encontrad') ? 404 : 400).json({ error: error.message });
-        }
-    }
-
-    async crearDisponibilidad(req, res) {
-        const { medicoId } = req.params;
-        const { nuevaDisponibilidad } = req.body;
-        try {
-            const disponibilidad = await this.MedicoService.crearDisponibilidad(medicoId, nuevaDisponibilidad);
-            res.status(201).json(disponibilidad);
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    async editarDisponibilidad(req, res) {
-        const { medicoId, disponibilidadId } = req.params;
-        const { nuevaDisponibilidad } = req.body;
-        try {
-            const disponibilidad = await this.MedicoService.editarDisponibilidad(
-                medicoId,
-                disponibilidadId,
-                nuevaDisponibilidad
-            );
-            res.status(200).json(disponibilidad);
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    async eliminarDisponibilidad(req, res) {
-        const { medicoId, disponibilidadId } = req.params;
-        try {
-            await this.MedicoService.eliminarDisponibilidad(medicoId, disponibilidadId);
-            res.status(200).json({ message: 'Disponibilidad eliminada correctamente' });
+            const turnos = await this.MedicoService.crearAgenda(medicoId, tipoServicio, servicioId, disponibilidad);
+            res.status(201).json(turnos);
         } catch (error) {
             res.status(400).json({ error: error.message });
         }

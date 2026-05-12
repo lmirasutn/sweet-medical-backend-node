@@ -10,6 +10,10 @@ export const validarSchema = (schema, source = 'body') => (req, res, next) => {
     }, {});
     return res.status(400).json({ error: errors });
   }
-  req[source] = result.data;
+  if (source === 'body') {
+    req.body = result.data;
+  } else {
+    Object.assign(req[source], result.data);
+  }
   next();
 };

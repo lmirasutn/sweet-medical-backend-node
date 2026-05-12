@@ -34,22 +34,23 @@ describe("Turno Service", () => {
     Caso 3: le decís que devuelva un turno válido → simulás el caso exitoso
     */
     describe('altaTurno', () => {
-        test('Si no hay turno disponible en ese horario, devuelve error', async () => {
-            turnoService.turnoRepository.findDisponibleByMedicoAndFechaHora = jest.fn().mockResolvedValue(null);
-            await expect(turnoService.altaTurno("medicoId", "pacienteId", "2026-04-20T10:00:00")).rejects.toThrow("No hay turno disponible en ese horario");
+        test('Si el turno no existe entonces devuelve error', async () => {
+            turnoService.turnoRepository.findById = jest.fn().mockRejectedValue(new Error("Turno no encontrado"));
+            await expect(turnoService.altaTurno("turnoId", "pacienteId")).rejects.toThrow("Turno no encontrado");
         })
 
-        test('Si hay turno disponible, se reserva exitosamente', async () => {
-            const turnoDisponible = {
-                medico: "medicoId",
-                fechaHora: new Date("2026-04-20T10:00:00"),
-                estado: EstadoTurno.DISPONIBLE,
-                costo: 1000
-            };
-            turnoService.turnoRepository.findDisponibleByMedicoAndFechaHora = jest.fn().mockResolvedValue(turnoDisponible);
-            turnoService.turnoRepository.deleteDisponiblesByMedicoAndFechaHora = jest.fn().mockResolvedValue();
+        test('Si el turno no está disponible entonces devuelve error', async () => {
+            const turnoReservado = { medico: "medicoId", fechaHora: new Date("2026-04-20T10:00:00"), estado: EstadoTurno.RESERVADO };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turnoReservado);
+            await expect(turnoService.altaTurno("turnoId", "pacienteId")).rejects.toThrow("El turno no está disponible");
+        })
+
+        test('Si el turno está disponible se reserva exitosamente', async () => {
+            const turnoDisponible = { medico: "medicoId", fechaHora: new Date("2026-04-20T10:00:00"), estado: EstadoTurno.DISPONIBLE };
+            turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turnoDisponible);
             turnoService.turnoRepository.save = jest.fn().mockImplementation(t => Promise.resolve(t));
-            const resultado = await turnoService.altaTurno("medicoId", "pacienteId", "2026-04-20T10:00:00");
+            turnoService.turnoRepository.deleteDisponiblesByMedicoAndFechaHora = jest.fn().mockResolvedValue();
+            const resultado = await turnoService.altaTurno("turnoId", "pacienteId");
             expect(resultado.estado).toBe(EstadoTurno.RESERVADO);
             expect(resultado.paciente).toBe("pacienteId");
         })

@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { TurnoRepository } from '../repositories/turno.repository.js';
 import { Turno } from '../models/turno.model.js';
 import { EstadoTurno } from '../enums/estadoTurno.enum.js';
+import { DisponibilidadHoraria } from '../models/disponibilidadHoraria.model.js';
 
 const DIAS_SEMANA = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
 
@@ -15,7 +16,12 @@ export class Agenda {
         return this._instance;
     }
 
-    async generarTurnosPara(servicio, medico) {
+    async crearAgenda(medico, servicio, disponibilidad) {
+        new DisponibilidadHoraria(disponibilidad.diaSemana, disponibilidad.horaInicio, disponibilidad.horaFin);
+        return await this.generarTurnosPara(servicio, medico, disponibilidad);
+    }
+
+    async generarTurnosPara(servicio, medico, disponibilidad) {
         const esEspecialidad = 'costoConsulta' in servicio;
         const especialidadId = esEspecialidad ? servicio._id : null;
         const practicaId = esEspecialidad ? null : servicio._id;
@@ -24,27 +30,15 @@ export class Agenda {
         const sedeId = medico.sedes?.[0]?._id ?? null;
 
         const turnos = [];
-        for (const disponibilidad of medico.disponibilidades) {
-            for (const slot of this.#generarSlots(disponibilidad, duracion)) {
-                const turno = new Turno(
-                    medico._id, null, slot.toDate(),
-                    sedeId, especialidadId, practicaId,
-                    EstadoTurno.DISPONIBLE, [], costo
-                );
-                turnos.push(await this.turnoRepository.create(turno));
-            }
+        for (const slot of this.#generarSlots(disponibilidad, duracion)) {
+            const turno = new Turno(
+                medico._id, null, slot.toDate(),
+                sedeId, especialidadId, practicaId,
+                EstadoTurno.DISPONIBLE, [], costo
+            );
+            turnos.push(await this.turnoRepository.create(turno));
         }
         return turnos;
-    }
-
-    async refrescarTurnosSegunDisponibilidadDe(medico) {
-        await this.turnoRepository.deleteFutureDisponiblesByMedico(medico._id);
-        for (const especialidad of medico.especialidades) {
-            await this.generarTurnosPara(especialidad, medico);
-        }
-        for (const practica of medico.practicas) {
-            await this.generarTurnosPara(practica, medico);
-        }
     }
 
     #generarSlots(disponibilidad, duracionMins) {

@@ -18,12 +18,12 @@ export class TurnoController {
     }
 
     async altaTurno(req, res) {
-        const { medicoId, pacienteId, fechaHora } = req.body;
+        const { turnoId, pacienteId } = req.body;
         try {
-            const turnoCreado = await this.turnoService.altaTurno(medicoId, pacienteId, fechaHora);
+            const turnoCreado = await this.turnoService.altaTurno(turnoId, pacienteId);
             res.status(201).json({ turno: turnoCreado });
         } catch (error) {
-            if (error.message === "No hay turno disponible en ese horario") {
+            if (error.message === "Turno no encontrado") {
                 res.status(404).json({ error: error.message });
             } else {
                 res.status(400).json({ error: error.message });
@@ -72,9 +72,9 @@ export class TurnoController {
 
     async cambiarFechaPaciente(req, res) {
         const { turnoId } = req.params;
-        const { pacienteId, nuevaFechaHora } = req.body;
+        const { pacienteId, nuevoTurnoId } = req.body;
         try {
-            const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevaFechaHora);
+            const turno = await this.turnoService.cambiarFechaPaciente(turnoId, pacienteId, nuevoTurnoId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {
@@ -87,9 +87,9 @@ export class TurnoController {
 
     async proponerCambioFechaMedico(req, res) {
         const { turnoId } = req.params;
-        const { medicoId, nuevaFechaHora } = req.body;
+        const { nuevoTurnoId } = req.body;
         try {
-            const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, medicoId, nuevaFechaHora);
+            const turno = await this.turnoService.proponerCambioFechaMedico(turnoId, nuevoTurnoId);
             res.status(200).json({ turno });
         } catch (error) {
             if (error.message === "Turno no encontrado") {

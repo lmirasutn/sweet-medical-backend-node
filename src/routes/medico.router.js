@@ -1,7 +1,7 @@
 import express from "express";
 import { MedicoController } from "../controllers/medico.controller.js";
 import { validarSchema } from "../middlewares/validarCampos.middleware.js";
-import { disponibilidadSchema } from "../schemas/validation/disponibilidad.schema.js";
+import { agendaSchema } from "../schemas/validation/agenda.schema.js";
 
 const router = express.Router();
 const medicoController = new MedicoController();
@@ -28,28 +28,11 @@ router.delete("/:medicoId", (req, res) =>
     medicoController.eliminar(req, res)
 );
 
-// ── CRUD Disponibilidades ─────────────────────────────────────────────────────
+// ── Agenda ────────────────────────────────────────────────────────────────────
 
-router.get("/:medicoId/disponibilidades", (req, res) =>
-  medicoController.obtenerDisponibilidades(req, res)
-);
-
-router.get("/:medicoId/disponibilidades/:disponibilidadId", (req, res) =>
-  medicoController.obtenerDisponibilidadPorId(req, res)
-);
-
-router.post("/:medicoId/disponibilidades",
-  validarSchema(disponibilidadSchema),
-  (req, res) => medicoController.crearDisponibilidad(req, res)
-);
-
-router.patch("/:medicoId/disponibilidades/:disponibilidadId",
-  validarSchema(disponibilidadSchema),
-  (req, res) => medicoController.editarDisponibilidad(req, res)
-);
-
-router.delete("/:medicoId/disponibilidades/:disponibilidadId", (req, res) =>
-  medicoController.eliminarDisponibilidad(req, res)
+router.post("/:medicoId/agenda",
+  validarSchema(agendaSchema),
+  (req, res) => medicoController.crearAgenda(req, res)
 );
 
 // ── Gestión de Servicios ──────────────────────────────────────────────────────

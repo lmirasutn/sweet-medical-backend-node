@@ -94,7 +94,11 @@ export class TurnoRepository {
         if (practicaId) query.practica = practicaId;
         if (sedeId) query.sede = sedeId;
         if (fechaDesde) query.fechaHora.$gte = new Date(fechaDesde);
-        if (fechaHasta) query.fechaHora.$lte = new Date(fechaHasta);
+        if (fechaHasta) {
+            const endOfDay = new Date(fechaHasta);
+            endOfDay.setUTCHours(23, 59, 59, 999);
+            query.fechaHora.$lte = endOfDay;
+        }
 
         const sortField = sortBy === 'costo' ? 'costo' : 'fechaHora';
         const sortDir = sortOrder === 'desc' ? -1 : 1;
