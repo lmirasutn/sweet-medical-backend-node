@@ -52,4 +52,20 @@ export class MedicoRepository {
         return await MedicoModel.findByIdAndDelete(id);
     }
 
+    async findByEspecialidad(especialidadId) {
+        return await MedicoModel.find({ especialidades: especialidadId })
+            .populate('usuario', '-password')
+            .populate('especialidades')
+            .populate('practicas')
+            .populate('sedes');
+    }
+
+    async findByPractica(practicaId) {
+        return await MedicoModel.find({ practicas: practicaId })
+            .populate('usuario', '-password')
+            .populate('especialidades')
+            .populate('practicas')
+            .populate('sedes');
+    }
+
 }

@@ -35,4 +35,6 @@ router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
 );
 
+router.put("/:turnoId/realizado", (req, res) => turnoController.marcarRealizado(req, res));
+
 export default router;

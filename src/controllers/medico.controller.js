@@ -196,4 +196,24 @@ export class MedicoController {
             res.status(500).json({ error: error.message });
         }
     }
+
+    async obtenerDisponibilidadesPorEspecialidad(req, res) {
+        const { especialidadId } = req.params;
+        try {
+            const disponibilidades = await this.MedicoService.obtenerDisponibilidadesPorEspecialidad(especialidadId);
+            res.status(200).json(disponibilidades);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async obtenerDisponibilidadesPorPractica(req, res) {
+        const { practicaId } = req.params;
+        try {
+            const disponibilidades = await this.MedicoService.obtenerDisponibilidadesPorPractica(practicaId);
+            res.status(200).json(disponibilidades);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
 }

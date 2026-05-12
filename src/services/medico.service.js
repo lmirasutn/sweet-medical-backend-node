@@ -220,4 +220,28 @@ export class MedicoService {
         medico.disponibilidades = medico.disponibilidades.filter(d => d._id.toString() !== idDisponibilidad);
         await this.MedicoRepository.save(medico);
     }
+
+    async obtenerDisponibilidadesPorEspecialidad(especialidadId) {
+        const medicos = await this.MedicoRepository.findByEspecialidad(especialidadId);
+        return medicos.map(medico => ({
+            medico: {
+                id: medico._id,
+                nombre: medico.nombre,
+                especialidades: medico.especialidades
+            },
+            disponibilidades: medico.disponibilidades
+        }));
+    }
+
+    async obtenerDisponibilidadesPorPractica(practicaId) {
+        const medicos = await this.MedicoRepository.findByPractica(practicaId);
+        return medicos.map(medico => ({
+            medico: {
+                id: medico._id,
+                nombre: medico.nombre,
+                practicas: medico.practicas
+            },
+            disponibilidades: medico.disponibilidades
+        }));
+    }
 }

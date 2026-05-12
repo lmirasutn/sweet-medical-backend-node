@@ -258,4 +258,19 @@ export class TurnoService {
         await this.turnoRepository.save(turno);
     }
 
+    async marcarRealizado(turnoId) {
+        const turno = await this.turnoRepository.findById(turnoId);
+        if (!turno) {
+            throw new Error("Turno no encontrado");
+        }
+        if (turno.estado !== EstadoTurno.CONFIRMADO) {
+            throw new Error("Solo se puede marcar como realizado un turno confirmado");
+        }
+
+        turno.estado = EstadoTurno.REALIZADO;
+        turno.historialEstados?.push({ fechaHoraIngreso: new Date(), estado: EstadoTurno.REALIZADO });
+        await this.turnoRepository.save(turno);
+        return turno;
+    }
+
 }

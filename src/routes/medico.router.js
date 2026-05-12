@@ -82,4 +82,14 @@ router.get("/:medicoId/turnos", (req, res) =>
   medicoController.obtenerHistorialTurnos(req, res)
 );
 
+// ── Consultas de Disponibilidad ───────────────────────────────────────────────
+
+router.get("/disponibilidades/especialidad/:especialidadId", (req, res) =>
+  medicoController.obtenerDisponibilidadesPorEspecialidad(req, res)
+);
+
+router.get("/disponibilidades/practica/:practicaId", (req, res) =>
+  medicoController.obtenerDisponibilidadesPorPractica(req, res)
+);
+
 export default router;
