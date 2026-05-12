@@ -24,37 +24,7 @@ describe('DisponibilidadHoraria', () => {
         });
     });
 
-    describe('seSolapa', () => {
-        test('Detecta solapamiento parcial al inicio', () => {
-            const a = new DisponibilidadHoraria('LUNES', '08:00', '12:00');
-            const b = new DisponibilidadHoraria('LUNES', '10:00', '14:00');
-            expect(a.seSolapa(b)).toBe(true);
-        });
 
-        test('Detecta solapamiento cuando uno contiene al otro', () => {
-            const a = new DisponibilidadHoraria('LUNES', '08:00', '16:00');
-            const b = new DisponibilidadHoraria('LUNES', '10:00', '12:00');
-            expect(a.seSolapa(b)).toBe(true);
-        });
-
-        test('No detecta solapamiento si son el mismo día pero no se superponen', () => {
-            const a = new DisponibilidadHoraria('LUNES', '08:00', '12:00');
-            const b = new DisponibilidadHoraria('LUNES', '12:00', '16:00');
-            expect(a.seSolapa(b)).toBe(false);
-        });
-
-        test('No detecta solapamiento si son días distintos', () => {
-            const a = new DisponibilidadHoraria('LUNES', '08:00', '12:00');
-            const b = new DisponibilidadHoraria('MARTES', '08:00', '12:00');
-            expect(a.seSolapa(b)).toBe(false);
-        });
-
-        test('No detecta solapamiento si el horario es consecutivo sin superposición', () => {
-            const a = new DisponibilidadHoraria('LUNES', '12:00', '16:00');
-            const b = new DisponibilidadHoraria('LUNES', '08:00', '12:00');
-            expect(a.seSolapa(b)).toBe(false);
-        });
-    });
 });
 
 // ── Turno ─────────────────────────────────────────────────────────────────────

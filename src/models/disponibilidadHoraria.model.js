@@ -16,11 +16,5 @@ export class DisponibilidadHoraria {
     }
   }
 
-  seSolapa(nuevoHorario) {
-    return (
-      this.diaSemana === nuevoHorario.diaSemana &&
-      this.horaDesde.isBefore(nuevoHorario.horaHasta) &&
-      this.horaHasta.isAfter(nuevoHorario.horaDesde)
-    );
-  }
+
 }
