@@ -17,18 +17,17 @@ export class Agenda {
         return this._instance;
     }
 
-    async crearAgenda(medico, servicio, disponibilidad) {
+    async crearAgenda(medico, servicio, sedeId, disponibilidad) {
         new DisponibilidadHoraria(disponibilidad.diaSemana, disponibilidad.horaInicio, disponibilidad.horaFin);
-        return await this.generarTurnosPara(servicio, medico, disponibilidad);
+        return await this.generarTurnosPara(servicio, medico, sedeId, disponibilidad);
     }
 
-    async generarTurnosPara(servicio, medico, disponibilidad) {
+    async generarTurnosPara(servicio, medico, sedeId, disponibilidad) {
         const esEspecialidad = 'costoConsulta' in servicio;
         const especialidadId = esEspecialidad ? servicio._id : null;
         const practicaId = esEspecialidad ? null : servicio._id;
         const costo = esEspecialidad ? (servicio.costoConsulta ?? 0) : (servicio.costo ?? 0);
         const duracion = servicio.duracionTurnoEnMins ?? 30;
-        const sedeId = medico.sedes?.[0]?._id ?? null;
 
         const turnos = [];
         for (const slot of this.#generarSlots(disponibilidad, duracion)) {

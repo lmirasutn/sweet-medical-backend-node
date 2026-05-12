@@ -719,6 +719,32 @@
           }
         },
         {
+          "name": "Consultar Disponibilidad del Médico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicos/:medicoId/disponibilidad?especialidadId=<_id>&fechaDesde=2026-05-12&fechaHasta=2026-12-31&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["medicos", ":medicoId", "disponibilidad"],
+              "variable": [
+                {
+                  "key": "medicoId",
+                  "value": "<_id del médico>"
+                }
+              ],
+              "query": [
+                { "key": "especialidadId", "value": "<_id>", "description": "O usar practicaId" },
+                { "key": "practicaId", "value": "", "disabled": true },
+                { "key": "fechaDesde", "value": "2026-05-12" },
+                { "key": "fechaHasta", "value": "2026-12-31" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
           "name": "Agregar Especialidad al Médico",
           "request": {
             "method": "POST",
@@ -948,7 +974,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"tipoServicio\": \"practica\",\n    \"servicioId\": \"<_id de la práctica o especialidad>\",\n    \"disponibilidad\": {\n        \"diaSemana\": \"LUNES\",\n        \"horaInicio\": \"09:00\",\n        \"horaFin\": \"13:00\",\n        \"fechaFin\": \"2026-12-31T00:00:00.000Z\"\n    }\n}",
+              "raw": "{\n    \"practicaId\": \"<_id de la práctica>\",\n    \"sedeId\": \"<_id de la sede>\",\n    \"disponibilidad\": {\n        \"diaSemana\": \"LUNES\",\n        \"horaInicio\": \"09:00\",\n        \"horaFin\": \"13:00\",\n        \"fechaFin\": \"2026-12-31T00:00:00.000Z\"\n    }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1389,6 +1415,24 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Marcar Turno como Realizado",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/turnos/:turnoId/realizado",
+              "host": ["{{baseUrl}}"],
+              "path": ["turnos", ":turnoId", "realizado"],
+              "variable": [
+                {
+                  "key": "turnoId",
+                  "value": "<_id del turno>"
+                }
+              ]
             }
           }
         },

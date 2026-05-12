@@ -82,8 +82,11 @@ export class MedicoService {
 
     // ── Agenda ────────────────────────────────────────────────────────────────
 
-    async crearAgenda(medicoId, tipoServicio, servicioId, disponibilidad) {
+    async crearAgenda(medicoId, tipoServicio, servicioId, sedeId, disponibilidad) {
         const medico = await this.MedicoRepository.findById(medicoId);
+
+        const tieneSede = medico.sedes.some(s => s._id.toString() === sedeId);
+        if (!tieneSede) throw new Error('El médico no atiende en esa sede');
 
         let servicio;
         if (tipoServicio === 'especialidad') {
@@ -96,7 +99,7 @@ export class MedicoService {
             if (!tienePractica) throw new Error('El médico no tiene esa práctica');
         }
 
-        return await this.agenda.crearAgenda(medico, servicio, disponibilidad);
+        return await this.agenda.crearAgenda(medico, servicio, sedeId, disponibilidad);
     }
 
     // ── Gestión de Servicios ──────────────────────────────────────────────────

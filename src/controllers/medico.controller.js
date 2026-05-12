@@ -65,9 +65,11 @@ export class MedicoController {
 
     async crearAgenda(req, res) {
         const { medicoId } = req.params;
-        const { tipoServicio, servicioId, disponibilidad } = req.validatedBody;
+        const { especialidadId, practicaId, sedeId, disponibilidad } = req.validatedBody;
+        const tipoServicio = especialidadId ? 'especialidad' : 'practica';
+        const servicioId = especialidadId ?? practicaId;
         try {
-            const turnos = await this.MedicoService.crearAgenda(medicoId, tipoServicio, servicioId, disponibilidad);
+            const turnos = await this.MedicoService.crearAgenda(medicoId, tipoServicio, servicioId, sedeId, disponibilidad);
             res.status(201).json(turnos);
         } catch (error) {
             res.status(400).json({ error: error.message });
@@ -134,6 +136,16 @@ export class MedicoController {
         try {
             await this.MedicoService.eliminarSede(medicoId, sedeId);
             res.status(200).json({ message: 'Sede eliminada del médico correctamente' });
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async consultarDisponibilidad(req, res) {
+        const { medicoId } = req.params;
+        try {
+            const resultado = await this.turnoService.consultarDisponibilidad(medicoId, req.validatedQuery);
+            res.status(200).json(resultado);
         } catch (error) {
             res.status(400).json({ error: error.message });
         }

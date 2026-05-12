@@ -186,6 +186,25 @@ export class TurnoService {
         return turnoActualizado;
     }
 
+    async consultarDisponibilidad(medicoId, { especialidadId, practicaId, fechaDesde, fechaHasta, page, limit }) {
+        const medico = await this.medicoRepository.findById(medicoId);
+        if (especialidadId && !medico.especialidades.some(e => e._id.toString() === especialidadId)) {
+            throw new Error('El médico no tiene esa especialidad');
+        }
+        if (practicaId && !medico.practicas.some(p => p._id.toString() === practicaId)) {
+            throw new Error('El médico no tiene esa práctica');
+        }
+        return await this.turnoRepository.buscarDisponibles({ medicoId, especialidadId, practicaId, fechaDesde, fechaHasta, page, limit });
+    }
+
+    async marcarRealizado(turnoId) {
+        const turno = await this.turnoRepository.findById(turnoId);
+        if (turno.estado !== EstadoTurno.RESERVADO) throw new Error("Solo se puede marcar como realizado un turno reservado");
+        turno.estado = EstadoTurno.REALIZADO;
+        turno.historialEstados?.push({ fechaHoraIngreso: new Date(), estado: EstadoTurno.REALIZADO });
+        return await this.turnoRepository.save(turno);
+    }
+
     async historialPorPaciente(pacienteId, medicoId = null) {
         return await this.turnoRepository.findByPaciente(pacienteId, medicoId);
     }
