@@ -1,4 +1,5 @@
 import { PracticaRepository } from '../repositories/practica.repository.js';
+import { ConflictError } from '../error/appError.js';
 
 export class PracticaService {
     constructor({
@@ -24,7 +25,7 @@ export class PracticaService {
         const { codigo, nombre, duracionTurnoEnMins, costo } = datos;
 
         const existente = await this.PracticaRepository.findByCodigo(codigo);
-        if (existente) throw new Error('Ya existe una práctica con ese código');
+        if (existente) throw new ConflictError('Ya existe una práctica con ese código');
 
         return await this.PracticaRepository.save({ codigo, nombre, duracionTurnoEnMins, costo });
     }

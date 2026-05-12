@@ -1,4 +1,5 @@
-import MedicoModel from "../models/mongoose/medico.model.js";
+﻿import MedicoModel from "../models/mongoose/medico.model.js";
+import { NotFoundError } from '../error/appError.js';
 
 export class MedicoRepository {
    
@@ -40,7 +41,7 @@ export class MedicoRepository {
             .populate('especialidades')
             .populate('practicas')
             .populate('sedes');
-        if (!medico) throw new Error('Médico no encontrado');
+        if (!medico) throw new NotFoundError('Médico no encontrado');
         return medico;
     }
 

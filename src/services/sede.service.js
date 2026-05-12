@@ -1,4 +1,5 @@
 import { SedeRepository } from '../repositories/sede.repository.js';
+import { ConflictError } from '../error/appError.js';
 
 export class SedeService {
     constructor({
@@ -24,7 +25,7 @@ export class SedeService {
         const { nombre, direccion } = datos;
 
         const existente = await this.SedeRepository.findByNombre(nombre);
-        if (existente) throw new Error('Ya existe una sede con ese nombre');
+        if (existente) throw new ConflictError('Ya existe una sede con ese nombre');
 
         return await this.SedeRepository.save({ nombre, direccion });
     }

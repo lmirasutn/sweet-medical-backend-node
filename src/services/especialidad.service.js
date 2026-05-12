@@ -1,4 +1,5 @@
 import { EspecialidadRepository } from '../repositories/especialidad.repository.js';
+import { ConflictError } from '../error/appError.js';
 
 export class EspecialidadService {
     constructor({
@@ -24,7 +25,7 @@ export class EspecialidadService {
         const { nombre, duracionTurnoEnMins, costoConsulta } = datos;
 
         const existente = await this.EspecialidadRepository.findByNombre(nombre);
-        if (existente) throw new Error('Ya existe una especialidad con ese nombre');
+        if (existente) throw new ConflictError('Ya existe una especialidad con ese nombre');
 
         return await this.EspecialidadRepository.save({ nombre, duracionTurnoEnMins, costoConsulta });
     }

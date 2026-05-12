@@ -1,4 +1,4 @@
-/* 
+﻿/* 
 El repository es la capa de acceso a datos que interactúa con mongo db a traves de mongoose.
 Métodos principales:
 - create(turno) → crea un nuevo turno en la BD
@@ -8,6 +8,7 @@ Métodos principales:
 */ 
 
 import TurnoModel from "../models/mongoose/turno.model.js";
+import { NotFoundError } from '../error/appError.js';
 import { EstadoTurno } from "../enums/estadoTurno.enum.js";
 
 const POPULATE_TURNO = [
@@ -56,7 +57,7 @@ export class TurnoRepository {
 
     async findById(id) {
         const turno = await TurnoModel.findById(id);
-        if (!turno) throw new Error('Turno no encontrado');
+        if (!turno) throw new NotFoundError('Turno no encontrado');
         return turno;
     }
 

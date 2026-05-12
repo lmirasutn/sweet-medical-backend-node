@@ -48,11 +48,11 @@ const pacienteController = new PacienteController();
  *       400:
  *         description: Nombre de usuario o DNI ya en uso
  */
-router.get('/', (req, res) =>
-    pacienteController.obtenerTodos(req, res)
+router.get('/', (req, res, next) =>
+    pacienteController.obtenerTodos(req, res, next)
 );
-router.post('/', (req, res) =>
-    pacienteController.crear(req, res)
+router.post('/', (req, res, next) =>
+    pacienteController.crear(req, res, next)
 );
 
 /**
@@ -113,14 +113,14 @@ router.post('/', (req, res) =>
  *       404:
  *         description: Paciente no encontrado
  */
-router.get('/:pacienteId', (req, res) =>
-    pacienteController.obtenerPorId(req, res)
+router.get('/:pacienteId', (req, res, next) =>
+    pacienteController.obtenerPorId(req, res, next)
 );
-router.patch('/:pacienteId', (req, res) =>
-    pacienteController.actualizar(req, res)
+router.patch('/:pacienteId', (req, res, next) =>
+    pacienteController.actualizar(req, res, next)
 );
-router.delete('/:pacienteId', (req, res) =>
-    pacienteController.eliminar(req, res)
+router.delete('/:pacienteId', (req, res, next) =>
+    pacienteController.eliminar(req, res, next)
 );
 
 /**
@@ -141,8 +141,8 @@ router.delete('/:pacienteId', (req, res) =>
  *       404:
  *         description: Paciente no encontrado
  */
-router.get('/:pacienteId/turnos', (req, res) =>
-    pacienteController.obtenerHistorialTurnos(req, res)
+router.get('/:pacienteId/turnos', (req, res, next) =>
+    pacienteController.obtenerHistorialTurnos(req, res, next)
 );
 
 export default router;

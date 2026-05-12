@@ -6,6 +6,7 @@ import { SedeRepository } from '../repositories/sede.repository.js';
 import { Agenda } from './agenda.service.js';
 import { Medico } from '../models/medico.model.js';
 import { Usuario } from '../models/usuario.model.js';
+import { NotFoundError, ConflictError, ValidationError } from '../error/appError.js';
 
 export class MedicoService {
     constructor({
@@ -51,10 +52,10 @@ export class MedicoService {
         } = datos;
 
         const usuarioExistente = await this.UsuarioRepository.findByNombreUsuario(nombreUsuario);
-        if (usuarioExistente) throw new Error('El nombreUsuario ya está en uso');
+        if (usuarioExistente) throw new ConflictError('El nombreUsuario ya está en uso');
 
         const medicoExistente = await this.MedicoRepository.findByMatricula(matricula);
-        if (medicoExistente) throw new Error('La matrícula ya está en uso');
+        if (medicoExistente) throw new ConflictError('La matrícula ya está en uso');
 
         const usuario = await this.UsuarioRepository.save(new Usuario(nombreUsuario, password));
         const medico = new Medico(usuario._id, matricula, nombre, especialidades, practicas, sedes);
@@ -86,17 +87,17 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
 
         const tieneSede = medico.sedes.some(s => s._id.toString() === sedeId);
-        if (!tieneSede) throw new Error('El médico no atiende en esa sede');
+        if (!tieneSede) throw new ValidationError('El médico no atiende en esa sede');
 
         let servicio;
         if (tipoServicio === 'especialidad') {
             servicio = await this.EspecialidadRepository.findById(servicioId);
             const tieneEspecialidad = medico.especialidades.some(e => e._id.toString() === servicioId);
-            if (!tieneEspecialidad) throw new Error('El médico no tiene esa especialidad');
+            if (!tieneEspecialidad) throw new ValidationError('El médico no tiene esa especialidad');
         } else {
             servicio = await this.PracticaRepository.findById(servicioId);
             const tienePractica = medico.practicas.some(p => p._id.toString() === servicioId);
-            if (!tienePractica) throw new Error('El médico no tiene esa práctica');
+            if (!tienePractica) throw new ValidationError('El médico no tiene esa práctica');
         }
 
         return await this.agenda.crearAgenda(medico, servicio, sedeId, disponibilidad);
@@ -108,7 +109,7 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         const especialidad = await this.EspecialidadRepository.findById(especialidadId);
         const yaExiste = medico.especialidades.some(e => e._id.toString() === especialidadId);
-        if (yaExiste) throw new Error('El médico ya tiene esa especialidad');
+        if (yaExiste) throw new ConflictError('El médico ya tiene esa especialidad');
         medico.especialidades.push(especialidadId);
         return await this.MedicoRepository.save(medico);
     }
@@ -116,7 +117,7 @@ export class MedicoService {
     async eliminarEspecialidad(medicoId, especialidadId) {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.especialidades.some(e => e._id.toString() === especialidadId);
-        if (!existia) throw new Error('El médico no tiene esa especialidad');
+        if (!existia) throw new NotFoundError('El médico no tiene esa especialidad');
         medico.especialidades = medico.especialidades.filter(e => e._id.toString() !== especialidadId);
         await this.MedicoRepository.save(medico);
     }
@@ -125,7 +126,7 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         const practica = await this.PracticaRepository.findById(practicaId);
         const yaExiste = medico.practicas.some(p => p._id.toString() === practicaId);
-        if (yaExiste) throw new Error('El médico ya tiene esa práctica');
+        if (yaExiste) throw new ConflictError('El médico ya tiene esa práctica');
         medico.practicas.push(practicaId);
         return await this.MedicoRepository.save(medico);
     }
@@ -133,7 +134,7 @@ export class MedicoService {
     async eliminarPractica(medicoId, practicaId) {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.practicas.some(p => p._id.toString() === practicaId);
-        if (!existia) throw new Error('El médico no tiene esa práctica');
+        if (!existia) throw new NotFoundError('El médico no tiene esa práctica');
         medico.practicas = medico.practicas.filter(p => p._id.toString() !== practicaId);
         await this.MedicoRepository.save(medico);
     }
@@ -142,7 +143,7 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         await this.SedeRepository.findById(sedeId);
         const yaExiste = medico.sedes.some(s => s._id.toString() === sedeId);
-        if (yaExiste) throw new Error('El médico ya tiene esa sede');
+        if (yaExiste) throw new ConflictError('El médico ya tiene esa sede');
         medico.sedes.push(sedeId);
         return await this.MedicoRepository.save(medico);
     }
@@ -150,7 +151,7 @@ export class MedicoService {
     async eliminarSede(medicoId, sedeId) {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.sedes.some(s => s._id.toString() === sedeId);
-        if (!existia) throw new Error('El médico no tiene esa sede');
+        if (!existia) throw new NotFoundError('El médico no tiene esa sede');
         medico.sedes = medico.sedes.filter(s => s._id.toString() !== sedeId);
         await this.MedicoRepository.save(medico);
     }

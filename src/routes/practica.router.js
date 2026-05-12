@@ -42,8 +42,8 @@ const practicaController = new PracticaController();
  *       400:
  *         description: Error de validación
  */
-router.get('/', (req, res) => practicaController.obtenerTodos(req, res));
-router.post('/', (req, res) => practicaController.crear(req, res));
+router.get('/', (req, res, next) => practicaController.obtenerTodos(req, res, next));
+router.post('/', (req, res, next) => practicaController.crear(req, res, next));
 
 /**
  * @openapi
@@ -103,8 +103,8 @@ router.post('/', (req, res) => practicaController.crear(req, res));
  *       404:
  *         description: Práctica no encontrada
  */
-router.get('/:practicaId', (req, res) => practicaController.obtenerPorId(req, res));
-router.patch('/:practicaId', (req, res) => practicaController.actualizar(req, res));
-router.delete('/:practicaId', (req, res) => practicaController.eliminar(req, res));
+router.get('/:practicaId', (req, res, next) => practicaController.obtenerPorId(req, res, next));
+router.patch('/:practicaId', (req, res, next) => practicaController.actualizar(req, res, next));
+router.delete('/:practicaId', (req, res, next) => practicaController.eliminar(req, res, next));
 
 export default router;

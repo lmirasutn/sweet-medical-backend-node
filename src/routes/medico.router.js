@@ -47,11 +47,11 @@ const medicoController = new MedicoController();
  *       400:
  *         description: Nombre de usuario o matrícula ya en uso
  */
-router.get("/", (req, res) =>
-    medicoController.obtenerTodos(req, res)
+router.get("/", (req, res, next) =>
+    medicoController.obtenerTodos(req, res, next)
 );
-router.post("/", (req, res) =>
-    medicoController.crear(req, res)
+router.post("/", (req, res, next) =>
+    medicoController.crear(req, res, next)
 );
 
 /**
@@ -110,14 +110,14 @@ router.post("/", (req, res) =>
  *       404:
  *         description: Médico no encontrado
  */
-router.get("/:medicoId", (req, res) =>
-    medicoController.obtenerPorId(req, res)
+router.get("/:medicoId", (req, res, next) =>
+    medicoController.obtenerPorId(req, res, next)
 );
-router.patch("/:medicoId", (req, res) =>
-    medicoController.actualizar(req, res)
+router.patch("/:medicoId", (req, res, next) =>
+    medicoController.actualizar(req, res, next)
 );
-router.delete("/:medicoId", (req, res) =>
-    medicoController.eliminar(req, res)
+router.delete("/:medicoId", (req, res, next) =>
+    medicoController.eliminar(req, res, next)
 );
 
 // ── Agenda ────────────────────────────────────────────────────────────────────
@@ -175,7 +175,7 @@ router.delete("/:medicoId", (req, res) =>
  */
 router.post("/:medicoId/agenda",
   validarSchema(agendaSchema),
-  (req, res) => medicoController.crearAgenda(req, res)
+  (req, res, next) => medicoController.crearAgenda(req, res, next)
 );
 
 // ── Gestión de Servicios ──────────────────────────────────────────────────────
@@ -209,8 +209,8 @@ router.post("/:medicoId/agenda",
  *       400:
  *         description: El médico ya tiene esa especialidad
  */
-router.post("/:medicoId/especialidades", (req, res) =>
-  medicoController.agregarEspecialidad(req, res)
+router.post("/:medicoId/especialidades", (req, res, next) =>
+  medicoController.agregarEspecialidad(req, res, next)
 );
 
 /**
@@ -236,8 +236,8 @@ router.post("/:medicoId/especialidades", (req, res) =>
  *       404:
  *         description: El médico no tiene esa especialidad
  */
-router.delete("/:medicoId/especialidades/:especialidadId", (req, res) =>
-  medicoController.eliminarEspecialidad(req, res)
+router.delete("/:medicoId/especialidades/:especialidadId", (req, res, next) =>
+  medicoController.eliminarEspecialidad(req, res, next)
 );
 
 /**
@@ -269,8 +269,8 @@ router.delete("/:medicoId/especialidades/:especialidadId", (req, res) =>
  *       400:
  *         description: El médico ya tiene esa práctica
  */
-router.post("/:medicoId/practicas", (req, res) =>
-  medicoController.agregarPractica(req, res)
+router.post("/:medicoId/practicas", (req, res, next) =>
+  medicoController.agregarPractica(req, res, next)
 );
 
 /**
@@ -296,8 +296,8 @@ router.post("/:medicoId/practicas", (req, res) =>
  *       404:
  *         description: El médico no tiene esa práctica
  */
-router.delete("/:medicoId/practicas/:practicaId", (req, res) =>
-  medicoController.eliminarPractica(req, res)
+router.delete("/:medicoId/practicas/:practicaId", (req, res, next) =>
+  medicoController.eliminarPractica(req, res, next)
 );
 
 /**
@@ -329,8 +329,8 @@ router.delete("/:medicoId/practicas/:practicaId", (req, res) =>
  *       400:
  *         description: El médico ya atiende en esa sede
  */
-router.post("/:medicoId/sedes", (req, res) =>
-  medicoController.agregarSede(req, res)
+router.post("/:medicoId/sedes", (req, res, next) =>
+  medicoController.agregarSede(req, res, next)
 );
 
 /**
@@ -356,8 +356,8 @@ router.post("/:medicoId/sedes", (req, res) =>
  *       404:
  *         description: El médico no tiene esa sede
  */
-router.delete("/:medicoId/sedes/:sedeId", (req, res) =>
-  medicoController.eliminarSede(req, res)
+router.delete("/:medicoId/sedes/:sedeId", (req, res, next) =>
+  medicoController.eliminarSede(req, res, next)
 );
 
 /**
@@ -378,12 +378,10 @@ router.delete("/:medicoId/sedes/:sedeId", (req, res) =>
  *       404:
  *         description: Médico no encontrado
  */
-router.get("/:medicoId/turnos", (req, res) =>
-  medicoController.obtenerHistorialTurnos(req, res)
+router.get("/:medicoId/turnos", (req, res, next) =>
+  medicoController.obtenerHistorialTurnos(req, res, next)
 );
 
-<<<<<<< HEAD
-=======
 /**
  * @openapi
  * /medicos/{medicoId}/disponibilidad:
@@ -436,10 +434,9 @@ router.get("/:medicoId/turnos", (req, res) =>
  *       404:
  *         description: Médico no encontrado
  */
->>>>>>> 05692d4 (update de  swagger imports y reacomodamiento de documentacion)
 router.get("/:medicoId/disponibilidad",
   validarSchema(disponibilidadMedicoSchema, 'query'),
-  (req, res) => medicoController.consultarDisponibilidad(req, res)
+  (req, res, next) => medicoController.consultarDisponibilidad(req, res, next)
 );
 
 export default router;

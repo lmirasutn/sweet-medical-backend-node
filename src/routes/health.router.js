@@ -23,7 +23,7 @@ const router = express.Router();
  *                   type: string
  *                   example: "2026-05-11T17:00:00.000Z"
  */
-router.get("/health", (req, res) => {
+router.get("/health", (req, res, next) => {
   res.status(200).json({
     status: "ok",
     timestamp: new Date().toISOString(),

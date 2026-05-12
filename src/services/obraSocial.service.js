@@ -1,4 +1,5 @@
 import { ObraSocialRepository } from '../repositories/obraSocial.repository.js';
+import { ConflictError } from '../error/appError.js';
 
 export class ObraSocialService {
     constructor({
@@ -24,7 +25,7 @@ export class ObraSocialService {
         const { nombre, planes = [] } = datos;
 
         const existente = await this.ObraSocialRepository.findByNombre(nombre);
-        if (existente) throw new Error('Ya existe una obra social con ese nombre');
+        if (existente) throw new ConflictError('Ya existe una obra social con ese nombre');
 
         return await this.ObraSocialRepository.save({ nombre, planes });
     }
