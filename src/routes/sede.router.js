@@ -36,8 +36,8 @@ const sedeController = new SedeController();
  *       400:
  *         description: Error de validación
  */
-router.get('/', (req, res) => sedeController.obtenerTodos(req, res));
-router.post('/', (req, res) => sedeController.crear(req, res));
+router.get('/', (req, res, next) => sedeController.obtenerTodos(req, res, next));
+router.post('/', (req, res, next) => sedeController.crear(req, res, next));
 
 /**
  * @openapi
@@ -95,8 +95,8 @@ router.post('/', (req, res) => sedeController.crear(req, res));
  *       404:
  *         description: Sede no encontrada
  */
-router.get('/:sedeId', (req, res) => sedeController.obtenerPorId(req, res));
-router.patch('/:sedeId', (req, res) => sedeController.actualizar(req, res));
-router.delete('/:sedeId', (req, res) => sedeController.eliminar(req, res));
+router.get('/:sedeId', (req, res, next) => sedeController.obtenerPorId(req, res, next));
+router.patch('/:sedeId', (req, res, next) => sedeController.actualizar(req, res, next));
+router.delete('/:sedeId', (req, res, next) => sedeController.eliminar(req, res, next));
 
 export default router;

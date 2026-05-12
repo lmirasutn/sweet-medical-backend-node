@@ -1,5 +1,4 @@
 import { TurnoService } from "../src/services/turno.service.js"
-import { TurnoRepository } from "../src/repositories/turno.repository.js"
 import { describe, expect, test, beforeEach, jest } from '@jest/globals';
 import { Turno } from "../src/models/turno.model.js";
 import { EstadoTurno } from "../src/enums/estadoTurno.enum.js";

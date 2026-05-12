@@ -82,7 +82,7 @@ const turnoController = new TurnoController();
  */
 router.get("/buscar/:pacienteId",
   validarSchema(busquedaTurnoSchema, 'query'),
-  (req, res) => turnoController.buscarTurnosConCobertura(req, res)
+  (req, res, next) => turnoController.buscarTurnosConCobertura(req, res, next)
 );
 
 /**
@@ -116,7 +116,7 @@ router.get("/buscar/:pacienteId",
  */
 router.post("/",
   validarSchema(turnoSchema),
-  (req, res) => turnoController.altaTurno(req, res)
+  (req, res, next) => turnoController.altaTurno(req, res, next)
 );
 
 /**
@@ -153,7 +153,7 @@ router.post("/",
  *       404:
  *         description: Turno no encontrado
  */
-router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPaciente(req, res));
+router.delete("/:turnoId/paciente", (req, res, next) => turnoController.cancelarPorPaciente(req, res, next));
 
 /**
  * @openapi
@@ -189,7 +189,7 @@ router.delete("/:turnoId/paciente", (req, res) => turnoController.cancelarPorPac
  *       404:
  *         description: Turno no encontrado
  */
-router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedico(req, res));
+router.delete("/:turnoId/medico", (req, res, next) => turnoController.cancelarPorMedico(req, res, next));
 
 /**
  * @openapi
@@ -228,7 +228,7 @@ router.delete("/:turnoId/medico", (req, res) => turnoController.cancelarPorMedic
  */
 router.patch("/:turnoId/cambio-fecha/paciente",
   validarSchema(solicitudCambioFechaPacienteSchema),
-  (req, res) => turnoController.cambiarFechaPaciente(req, res)
+  (req, res, next) => turnoController.cambiarFechaPaciente(req, res, next)
 );
 
 /**
@@ -265,7 +265,7 @@ router.patch("/:turnoId/cambio-fecha/paciente",
  */
 router.post("/:turnoId/solicitud-cambio-fecha/medico",
   validarSchema(solicitudCambioFechaMedicoSchema),
-  (req, res) => turnoController.proponerCambioFechaMedico(req, res)
+  (req, res, next) => turnoController.proponerCambioFechaMedico(req, res, next)
 );
 
 /**
@@ -301,7 +301,7 @@ router.post("/:turnoId/solicitud-cambio-fecha/medico",
  */
 router.patch("/:turnoId/solicitud-cambio-fecha/confirmar/paciente",
   validarSchema(confirmarRechazarPacienteSchema),
-  (req, res) => turnoController.confirmarCambioFechaPaciente(req, res)
+  (req, res, next) => turnoController.confirmarCambioFechaPaciente(req, res, next)
 );
 
 /**
@@ -337,7 +337,7 @@ router.patch("/:turnoId/solicitud-cambio-fecha/confirmar/paciente",
  */
 router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
   validarSchema(confirmarRechazarPacienteSchema),
-  (req, res) => turnoController.rechazarCambioFechaPaciente(req, res)
+  (req, res, next) => turnoController.rechazarCambioFechaPaciente(req, res, next)
 );
 
 /**
@@ -360,6 +360,6 @@ router.patch("/:turnoId/solicitud-cambio-fecha/rechazar/paciente",
  *       404:
  *         description: Turno no encontrado
  */
-router.patch("/:turnoId/realizado", (req, res) => turnoController.marcarRealizado(req, res));
+router.patch("/:turnoId/realizado", (req, res, next) => turnoController.marcarRealizado(req, res, next));
 
 export default router;

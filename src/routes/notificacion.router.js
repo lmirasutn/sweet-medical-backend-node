@@ -22,8 +22,8 @@ const notificacionController = new NotificacionController();
  *       400:
  *         description: usuarioId requerido
  */
-router.get("/sin-leer/:usuarioId", (req, res) =>
-    notificacionController.obtenerSinLeer(req, res)
+router.get("/sin-leer/:usuarioId", (req, res, next) =>
+    notificacionController.obtenerSinLeer(req, res, next)
 );
 
 /**
@@ -44,8 +44,8 @@ router.get("/sin-leer/:usuarioId", (req, res) =>
  *       400:
  *         description: usuarioId requerido
  */
-router.get("/leidas/:usuarioId", (req, res) =>
-    notificacionController.obtenerLeidas(req, res)
+router.get("/leidas/:usuarioId", (req, res, next) =>
+    notificacionController.obtenerLeidas(req, res, next)
 );
 
 /**
@@ -66,8 +66,8 @@ router.get("/leidas/:usuarioId", (req, res) =>
  *       404:
  *         description: Notificación no encontrada
  */
-router.patch("/:notificacionId/marcar-leida", (req, res) =>
-    notificacionController.marcarComoLeida(req, res)
+router.patch("/:notificacionId/marcar-leida", (req, res, next) =>
+    notificacionController.marcarComoLeida(req, res, next)
 );
 
 export default router;

@@ -39,8 +39,8 @@ const especialidadController = new EspecialidadController();
  *       400:
  *         description: Error de validación
  */
-router.get('/', (req, res) => especialidadController.obtenerTodos(req, res));
-router.post('/', (req, res) => especialidadController.crear(req, res));
+router.get('/', (req, res, next) => especialidadController.obtenerTodos(req, res, next));
+router.post('/', (req, res, next) => especialidadController.crear(req, res, next));
 
 /**
  * @openapi
@@ -100,8 +100,8 @@ router.post('/', (req, res) => especialidadController.crear(req, res));
  *       404:
  *         description: Especialidad no encontrada
  */
-router.get('/:especialidadId', (req, res) => especialidadController.obtenerPorId(req, res));
-router.patch('/:especialidadId', (req, res) => especialidadController.actualizar(req, res));
-router.delete('/:especialidadId', (req, res) => especialidadController.eliminar(req, res));
+router.get('/:especialidadId', (req, res, next) => especialidadController.obtenerPorId(req, res, next));
+router.patch('/:especialidadId', (req, res, next) => especialidadController.actualizar(req, res, next));
+router.delete('/:especialidadId', (req, res, next) => especialidadController.eliminar(req, res, next));
 
 export default router;

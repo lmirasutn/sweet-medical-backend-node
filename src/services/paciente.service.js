@@ -2,6 +2,7 @@ import { PacienteRepository } from '../repositories/paciente.repository.js';
 import { UsuarioRepository } from '../repositories/usuario.repository.js';
 import { Paciente } from '../models/paciente.model.js';
 import { Usuario } from '../models/usuario.model.js';
+import { ConflictError } from '../error/appError.js';
 
 export class PacienteService {
     constructor({
@@ -29,10 +30,10 @@ export class PacienteService {
         const { nombreUsuario, password, dni, nombre, obraSocialId, planId } = datos;
 
         const usuarioExistente = await this.UsuarioRepository.findByNombreUsuario(nombreUsuario);
-        if (usuarioExistente) throw new Error('El nombreUsuario ya está en uso');
+        if (usuarioExistente) throw new ConflictError('El nombreUsuario ya está en uso');
 
         const pacienteExistente = await this.PacienteRepository.findByDni(dni);
-        if (pacienteExistente) throw new Error('El DNI ya está en uso');
+        if (pacienteExistente) throw new ConflictError('El DNI ya está en uso');
 
         const usuario = await this.UsuarioRepository.save(new Usuario(nombreUsuario, password));
         const paciente = new Paciente(usuario._id, dni, nombre, obraSocialId, planId);

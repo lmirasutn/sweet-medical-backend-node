@@ -41,8 +41,8 @@ const obraSocialController = new ObraSocialController();
  *       400:
  *         description: Error de validación
  */
-router.get('/', (req, res) => obraSocialController.obtenerTodos(req, res));
-router.post('/', (req, res) => obraSocialController.crear(req, res));
+router.get('/', (req, res, next) => obraSocialController.obtenerTodos(req, res, next));
+router.post('/', (req, res, next) => obraSocialController.crear(req, res, next));
 
 /**
  * @openapi
@@ -98,8 +98,8 @@ router.post('/', (req, res) => obraSocialController.crear(req, res));
  *       404:
  *         description: Obra social no encontrada
  */
-router.get('/:obraSocialId', (req, res) => obraSocialController.obtenerPorId(req, res));
-router.patch('/:obraSocialId', (req, res) => obraSocialController.actualizar(req, res));
-router.delete('/:obraSocialId', (req, res) => obraSocialController.eliminar(req, res));
+router.get('/:obraSocialId', (req, res, next) => obraSocialController.obtenerPorId(req, res, next));
+router.patch('/:obraSocialId', (req, res, next) => obraSocialController.actualizar(req, res, next));
+router.delete('/:obraSocialId', (req, res, next) => obraSocialController.eliminar(req, res, next));
 
 export default router;
