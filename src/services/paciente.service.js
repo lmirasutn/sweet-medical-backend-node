@@ -74,6 +74,6 @@ export class PacienteService {
         const tieneTurnosFuturos = await this.TurnoRepository.existenTurnosFuturosActivos({ paciente: id });
         if (tieneTurnosFuturos) throw new ValidationError('El paciente tiene turnos futuros activos y no puede eliminarse');
         await this.PacienteRepository.deleteById(id);
-        await this.UsuarioRepository.deleteById(paciente.usuario._id);
+        if (paciente.usuario?._id) await this.UsuarioRepository.deleteById(paciente.usuario._id);
     }
 }
