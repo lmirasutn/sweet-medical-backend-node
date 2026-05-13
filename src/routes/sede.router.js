@@ -92,6 +92,8 @@ router.post('/', (req, res, next) => sedeController.crear(req, res, next));
  *     responses:
  *       200:
  *         description: Sede eliminada
+ *       400:
+ *         description: Tiene turnos futuros asociados
  *       404:
  *         description: Sede no encontrada
  */

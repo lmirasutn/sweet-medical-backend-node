@@ -100,6 +100,8 @@ router.post('/', (req, res, next) => practicaController.crear(req, res, next));
  *     responses:
  *       200:
  *         description: Práctica eliminada
+ *       400:
+ *         description: Tiene turnos futuros asociados
  *       404:
  *         description: Práctica no encontrada
  */

@@ -1,11 +1,14 @@
 import { EspecialidadRepository } from '../repositories/especialidad.repository.js';
-import { ConflictError } from '../error/appError.js';
+import { TurnoRepository } from '../repositories/turno.repository.js';
+import { ConflictError, ValidationError } from '../error/appError.js';
 
 export class EspecialidadService {
     constructor({
-        especialidadRepository = EspecialidadRepository.instance()
+        especialidadRepository = EspecialidadRepository.instance(),
+        turnoRepository = TurnoRepository.instance()
     } = {}) {
         this.EspecialidadRepository = especialidadRepository;
+        this.turnoRepository = turnoRepository;
     }
 
     static instance() {
@@ -37,6 +40,8 @@ export class EspecialidadService {
 
     async eliminar(id) {
         await this.EspecialidadRepository.findById(id);
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ especialidad: id });
+        if (tieneTurnosFuturos) throw new ValidationError('No se puede eliminar la especialidad porque tiene turnos futuros asociados');
         await this.EspecialidadRepository.deleteById(id);
     }
 }

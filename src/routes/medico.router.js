@@ -241,6 +241,8 @@ router.post("/:medicoId/especialidades", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Especialidad eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros con esa especialidad
  *       404:
  *         description: El médico no tiene esa especialidad
  */
@@ -301,6 +303,8 @@ router.post("/:medicoId/practicas", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Práctica eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros con esa práctica
  *       404:
  *         description: El médico no tiene esa práctica
  */
@@ -361,6 +365,8 @@ router.post("/:medicoId/sedes", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Sede eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros en esa sede
  *       404:
  *         description: El médico no tiene esa sede
  */

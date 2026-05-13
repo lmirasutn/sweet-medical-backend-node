@@ -97,6 +97,8 @@ router.post('/', (req, res, next) => especialidadController.crear(req, res, next
  *     responses:
  *       200:
  *         description: Especialidad eliminada
+ *       400:
+ *         description: Tiene turnos futuros asociados
  *       404:
  *         description: Especialidad no encontrada
  */

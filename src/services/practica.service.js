@@ -1,11 +1,14 @@
 import { PracticaRepository } from '../repositories/practica.repository.js';
-import { ConflictError } from '../error/appError.js';
+import { TurnoRepository } from '../repositories/turno.repository.js';
+import { ConflictError, ValidationError } from '../error/appError.js';
 
 export class PracticaService {
     constructor({
-        practicaRepository = PracticaRepository.instance()
+        practicaRepository = PracticaRepository.instance(),
+        turnoRepository = TurnoRepository.instance()
     } = {}) {
         this.PracticaRepository = practicaRepository;
+        this.turnoRepository = turnoRepository;
     }
 
     static instance() {
@@ -37,6 +40,8 @@ export class PracticaService {
 
     async eliminar(id) {
         await this.PracticaRepository.findById(id);
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ practica: id });
+        if (tieneTurnosFuturos) throw new ValidationError('No se puede eliminar la práctica porque tiene turnos futuros asociados');
         await this.PracticaRepository.deleteById(id);
     }
 }
