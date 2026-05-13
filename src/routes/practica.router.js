@@ -101,7 +101,7 @@ router.post('/', (req, res, next) => practicaController.crear(req, res, next));
  *       200:
  *         description: Práctica eliminada
  *       400:
- *         description: Tiene turnos futuros asociados
+ *         description: Tiene turnos futuros asociados o hay médicos que la tienen asignada
  *       404:
  *         description: Práctica no encontrada
  */
