@@ -77,8 +77,9 @@ export class MedicoService {
     }
 
     async eliminar(id) {
-        await this.MedicoRepository.findById(id);
+        const medico = await this.MedicoRepository.findById(id);
         await this.MedicoRepository.deleteById(id);
+        await this.UsuarioRepository.deleteById(medico.usuario._id);
     }
 
     // ── Agenda ────────────────────────────────────────────────────────────────

@@ -33,8 +33,8 @@ const sedeController = new SedeController();
  *     responses:
  *       201:
  *         description: Sede creada
- *       400:
- *         description: Error de validación
+ *       409:
+ *         description: Ya existe una sede con ese nombre
  */
 router.get('/', (req, res, next) => sedeController.obtenerTodos(req, res, next));
 router.post('/', (req, res, next) => sedeController.crear(req, res, next));

@@ -1,16 +1,19 @@
 import { PacienteRepository } from '../repositories/paciente.repository.js';
 import { UsuarioRepository } from '../repositories/usuario.repository.js';
+import { ObraSocialRepository } from '../repositories/obraSocial.repository.js';
 import { Paciente } from '../models/paciente.model.js';
 import { Usuario } from '../models/usuario.model.js';
-import { ConflictError } from '../error/appError.js';
+import { ConflictError, NotFoundError, ValidationError } from '../error/appError.js';
 
 export class PacienteService {
     constructor({
         pacienteRepository = PacienteRepository.instance(),
-        usuarioRepository = UsuarioRepository.instance()
+        usuarioRepository = UsuarioRepository.instance(),
+        obraSocialRepository = ObraSocialRepository.instance()
     } = {}) {
         this.PacienteRepository = pacienteRepository;
         this.UsuarioRepository = usuarioRepository;
+        this.ObraSocialRepository = obraSocialRepository;
     }
 
     static instance() {
@@ -35,6 +38,10 @@ export class PacienteService {
         const pacienteExistente = await this.PacienteRepository.findByDni(dni);
         if (pacienteExistente) throw new ConflictError('El DNI ya está en uso');
 
+        const obraSocial = await this.ObraSocialRepository.findById(obraSocialId);
+        const planValido = obraSocial.planes.some(p => p._id.toString() === planId);
+        if (!planValido) throw new ValidationError('El plan no pertenece a la obra social indicada');
+
         const usuario = await this.UsuarioRepository.save(new Usuario(nombreUsuario, password));
         const paciente = new Paciente(usuario._id, dni, nombre, obraSocialId, planId);
         return await this.PacienteRepository.save(paciente);
@@ -52,7 +59,8 @@ export class PacienteService {
     }
 
     async eliminar(id) {
-        await this.PacienteRepository.findById(id);
+        const paciente = await this.PacienteRepository.findById(id);
         await this.PacienteRepository.deleteById(id);
+        await this.UsuarioRepository.deleteById(paciente.usuario._id);
     }
 }

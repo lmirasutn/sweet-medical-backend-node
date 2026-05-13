@@ -46,6 +46,10 @@ const pacienteController = new PacienteController();
  *       201:
  *         description: Paciente creado
  *       400:
+ *         description: El plan no pertenece a la obra social indicada
+ *       404:
+ *         description: Obra social no encontrada
+ *       409:
  *         description: Nombre de usuario o DNI ya en uso
  */
 router.get('/', (req, res, next) =>

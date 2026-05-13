@@ -39,8 +39,8 @@ const practicaController = new PracticaController();
  *     responses:
  *       201:
  *         description: Práctica creada
- *       400:
- *         description: Error de validación
+ *       409:
+ *         description: Ya existe una práctica con ese código
  */
 router.get('/', (req, res, next) => practicaController.obtenerTodos(req, res, next));
 router.post('/', (req, res, next) => practicaController.crear(req, res, next));
