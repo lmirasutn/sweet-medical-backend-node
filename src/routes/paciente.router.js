@@ -135,6 +135,12 @@ router.delete('/:pacienteId', (req, res, next) =>
  *         required: true
  *         schema:
  *           type: string
+ *       - in: query
+ *         name: medicoId
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar turnos por médico
  *     responses:
  *       200:
  *         description: Lista de turnos del paciente
