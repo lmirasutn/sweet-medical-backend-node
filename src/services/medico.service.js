@@ -81,6 +81,8 @@ export class MedicoService {
 
     async eliminar(id) {
         const medico = await this.MedicoRepository.findById(id);
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ medico: id });
+        if (tieneTurnosFuturos) throw new ValidationError('El médico tiene turnos futuros activos y no puede eliminarse');
         await this.MedicoRepository.deleteById(id);
         await this.UsuarioRepository.deleteById(medico.usuario._id);
     }

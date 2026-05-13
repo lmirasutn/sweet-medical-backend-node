@@ -1,6 +1,7 @@
 import { PacienteRepository } from '../repositories/paciente.repository.js';
 import { UsuarioRepository } from '../repositories/usuario.repository.js';
 import { ObraSocialRepository } from '../repositories/obraSocial.repository.js';
+import { TurnoRepository } from '../repositories/turno.repository.js';
 import { Paciente } from '../models/paciente.model.js';
 import { Usuario } from '../models/usuario.model.js';
 import { ConflictError, NotFoundError, ValidationError } from '../error/appError.js';
@@ -9,11 +10,13 @@ export class PacienteService {
     constructor({
         pacienteRepository = PacienteRepository.instance(),
         usuarioRepository = UsuarioRepository.instance(),
-        obraSocialRepository = ObraSocialRepository.instance()
+        obraSocialRepository = ObraSocialRepository.instance(),
+        turnoRepository = TurnoRepository.instance()
     } = {}) {
         this.PacienteRepository = pacienteRepository;
         this.UsuarioRepository = usuarioRepository;
         this.ObraSocialRepository = obraSocialRepository;
+        this.TurnoRepository = turnoRepository;
     }
 
     static instance() {
@@ -52,14 +55,24 @@ export class PacienteService {
 
         const { nombre, obraSocial, plan } = datos;
         if (nombre !== undefined) paciente.nombre = nombre;
-        if (obraSocial !== undefined) paciente.obraSocial = obraSocial;
-        if (plan !== undefined) paciente.plan = plan;
+
+        if (obraSocial !== undefined || plan !== undefined) {
+            const obraSocialId = obraSocial ?? paciente.obraSocial?._id ?? paciente.obraSocial;
+            const planId = plan ?? paciente.plan;
+            const obraSocialDoc = await this.ObraSocialRepository.findById(obraSocialId);
+            const planValido = obraSocialDoc.planes.some(p => p._id.toString() === planId?.toString());
+            if (!planValido) throw new ValidationError('El plan no pertenece a la obra social indicada');
+            if (obraSocial !== undefined) paciente.obraSocial = obraSocial;
+            if (plan !== undefined) paciente.plan = plan;
+        }
 
         return await this.PacienteRepository.save(paciente);
     }
 
     async eliminar(id) {
         const paciente = await this.PacienteRepository.findById(id);
+        const tieneTurnosFuturos = await this.TurnoRepository.existenTurnosFuturosActivos({ paciente: id });
+        if (tieneTurnosFuturos) throw new ValidationError('El paciente tiene turnos futuros activos y no puede eliminarse');
         await this.PacienteRepository.deleteById(id);
         await this.UsuarioRepository.deleteById(paciente.usuario._id);
     }

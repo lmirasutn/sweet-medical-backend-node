@@ -56,4 +56,8 @@ export class PacienteRepository {
     async deleteById(id) {
         return await PacienteModel.findByIdAndDelete(id);
     }
+
+    async existsByObraSocial(obraSocialId) {
+        return await PacienteModel.exists({ obraSocial: obraSocialId });
+    }
 }

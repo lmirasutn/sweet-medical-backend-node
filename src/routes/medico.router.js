@@ -107,6 +107,8 @@ router.post("/", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Médico eliminado
+ *       400:
+ *         description: El médico tiene turnos futuros activos
  *       404:
  *         description: Médico no encontrado
  */

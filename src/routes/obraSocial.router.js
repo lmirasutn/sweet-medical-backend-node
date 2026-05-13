@@ -126,6 +126,8 @@ router.post('/', (req, res, next) => obraSocialController.crear(req, res, next))
  *     responses:
  *       200:
  *         description: Obra social eliminada
+ *       400:
+ *         description: La obra social tiene pacientes asociados
  *       404:
  *         description: Obra social no encontrada
  */

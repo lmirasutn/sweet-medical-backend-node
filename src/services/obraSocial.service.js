@@ -1,17 +1,20 @@
 import { ObraSocialRepository } from '../repositories/obraSocial.repository.js';
 import { EspecialidadRepository } from '../repositories/especialidad.repository.js';
 import { PracticaRepository } from '../repositories/practica.repository.js';
-import { ConflictError } from '../error/appError.js';
+import { PacienteRepository } from '../repositories/paciente.repository.js';
+import { ConflictError, ValidationError } from '../error/appError.js';
 
 export class ObraSocialService {
     constructor({
         obraSocialRepository = ObraSocialRepository.instance(),
         especialidadRepository = EspecialidadRepository.instance(),
-        practicaRepository = PracticaRepository.instance()
+        practicaRepository = PracticaRepository.instance(),
+        pacienteRepository = PacienteRepository.instance()
     } = {}) {
         this.ObraSocialRepository = obraSocialRepository;
         this.EspecialidadRepository = especialidadRepository;
         this.PracticaRepository = practicaRepository;
+        this.PacienteRepository = pacienteRepository;
     }
 
     static instance() {
@@ -56,6 +59,8 @@ export class ObraSocialService {
 
     async eliminar(id) {
         await this.ObraSocialRepository.findById(id);
+        const tienePacientes = await this.PacienteRepository.existsByObraSocial(id);
+        if (tienePacientes) throw new ValidationError('La obra social tiene pacientes asociados y no puede eliminarse');
         await this.ObraSocialRepository.deleteById(id);
     }
 }

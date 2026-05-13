@@ -49,6 +49,7 @@ describe("Turno Service", () => {
             turnoService.turnoRepository.findById = jest.fn().mockResolvedValue(turnoDisponible);
             turnoService.turnoRepository.save = jest.fn().mockImplementation(t => Promise.resolve(t));
             turnoService.turnoRepository.deleteDisponiblesByMedicoAndFechaHora = jest.fn().mockResolvedValue();
+            turnoService.pacienteRepository.findById = jest.fn().mockResolvedValue({ _id: "pacienteId" });
             const resultado = await turnoService.altaTurno("turnoId", "pacienteId");
             expect(resultado.estado).toBe(EstadoTurno.RESERVADO);
             expect(resultado.paciente).toBe("pacienteId");

@@ -128,6 +128,7 @@ describe("Medico Service", () => {
             const medico = new Medico("user1", "123", "Juan", [{ _id: { toString: () => "esp1" } }], [], []);
             medicoService.MedicoRepository.findById = jest.fn().mockResolvedValue(medico);
             medicoService.MedicoRepository.save = jest.fn().mockResolvedValue({});
+            medicoService.turnoRepository.existenTurnosFuturosActivos = jest.fn().mockResolvedValue(false);
             await medicoService.eliminarEspecialidad("1", "esp1");
             expect(medico.especialidades).toHaveLength(0);
         });
