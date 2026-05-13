@@ -165,6 +165,11 @@ router.delete("/:medicoId", (req, res, next) =>
  *                   horaFin:
  *                     type: string
  *                     example: "17:00"
+ *                   fechaFin:
+ *                     type: string
+ *                     format: date-time
+ *                     description: Fecha límite para generar turnos (ISO 8601). Si no se indica, se usan los próximos 30 días.
+ *                     example: "2026-12-31T00:00:00.000Z"
  *     responses:
  *       201:
  *         description: Agenda creada y turnos generados
