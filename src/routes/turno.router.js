@@ -112,7 +112,7 @@ router.get("/buscar/:pacienteId",
  *       400:
  *         description: El turno no está disponible
  *       404:
- *         description: Turno no encontrado
+ *         description: Turno o paciente no encontrado
  */
 router.post("/",
   validarSchema(turnoSchema),
