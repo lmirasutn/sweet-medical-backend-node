@@ -1,82 +1,163 @@
-import { application } from "express";
 import { MedicoService } from "../services/medico.service.js";
+import { TurnoService } from "../services/turno.service.js";
 
 export class MedicoController {
 
     constructor({
-        medicoService = MedicoService.instance()
+        medicoService = MedicoService.instance(),
+        turnoService = TurnoService.instance()
     } = {}) {
         this.MedicoService = medicoService;
-    } 
-
-    obtenerDisponibilidades(req, res) {
-    const { medicoId } = req.params;
-    try {
-        const disponibilidades = this.MedicoService.obtenerDisponibilidades(Number(medicoId));
-        res.status(200);
-        res.json(disponibilidades);
-        }
-    catch (error) {
-        res.status(404);
-        res.json({ error: error.message });
-        }
+        this.turnoService = turnoService;
     }
 
-    obtenerDisponibilidadPorId(req, res) {
-    const { medicoId, disponibilidadId } = req.params;
-    try {
-        const disponibilidad = this.MedicoService.obtenerDisponibilidadPorId(
-            Number(medicoId), 
-            Number(disponibilidadId)
-        );
-        res.status(200).json(disponibilidad);
-        } 
-    catch (error) {
-        res.status(error.message.includes('no encontrad') ? 404 : 400).json({ error: error.message });
-        }
-    }
+    // ── CRUD Médicos ──────────────────────────────────────────────────────────
 
-    crearDisponibilidad(req, res) {
-    const { medicoId } = req.params;
-    const { nuevaDisponibilidad } = req.body; // El JSON debe venir con diaSemana, horaInicio, horaFin
-    try {
-        const medicoActualizado = this.MedicoService.crearDisponibilidad(Number(medicoId), nuevaDisponibilidad);
-        res.status(201).json({ medico: medicoActualizado });
-        } 
-    catch (error) {
-        res.status(400).json({ error: error.message });
-        }
-    }
-
-
-
-
-
-    editarDisponibilidad(req, res) {
-        const { medicoId, disponibilidadId} = req.params;
-        const {nuevaDisponibilidad } = req.body;
-  try {
-   const medicoActualizado = this.MedicoService.editarDisponibilidad(
-      Number(medicoId),
-      Number(disponibilidadId),
-      nuevaDisponibilidad
-    );
-            res.status(200).json({medico: medicoActualizado});
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    eliminarDisponibilidad(req, res) {
-        const { medicoId, disponibilidadId } = req.params;
+    async obtenerTodos(req, res, next) {
         try {
-            this.MedicoService.eliminarDisponibilidad(medicoId, Number(disponibilidadId));
-            res.status(200).json({ message: 'Disponibilidad eliminada correctamente' });
+            const medicos = await this.MedicoService.obtenerTodos();
+            res.status(200).json(medicos);
         } catch (error) {
-            res.status(400).json({ error: error.message });
+            next(error);
         }
     }
 
+    async obtenerPorId(req, res, next) {
+        const { medicoId } = req.params;
+        try {
+            const medico = await this.MedicoService.obtenerPorId(medicoId);
+            res.status(200).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
 
+    async crear(req, res, next) {
+        try {
+            const medico = await this.MedicoService.crear(req.body);
+            res.status(201).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
 
+    async actualizar(req, res, next) {
+        const { medicoId } = req.params;
+        try {
+            const medico = await this.MedicoService.actualizar(medicoId, req.body);
+            res.status(200).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async eliminar(req, res, next) {
+        const { medicoId } = req.params;
+        try {
+            await this.MedicoService.eliminar(medicoId);
+            res.status(200).json({ message: "Médico eliminado correctamente" });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // ── Agenda ────────────────────────────────────────────────────────────────
+
+    async crearAgenda(req, res, next) {
+        const { medicoId } = req.params;
+        const { especialidadId, practicaId, sedeId, disponibilidad } = req.validatedBody;
+        const tipoServicio = especialidadId ? 'especialidad' : 'practica';
+        const servicioId = especialidadId ?? practicaId;
+        try {
+            const turnos = await this.MedicoService.crearAgenda(medicoId, tipoServicio, servicioId, sedeId, disponibilidad);
+            res.status(201).json(turnos);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // ── Gestión de Servicios ──────────────────────────────────────────────────
+
+    async agregarEspecialidad(req, res, next) {
+        const { medicoId } = req.params;
+        const { especialidadId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarEspecialidad(medicoId, especialidadId);
+            res.status(200).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async eliminarEspecialidad(req, res, next) {
+        const { medicoId, especialidadId } = req.params;
+        try {
+            await this.MedicoService.eliminarEspecialidad(medicoId, especialidadId);
+            res.status(200).json({ message: 'Especialidad eliminada del médico correctamente' });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async agregarPractica(req, res, next) {
+        const { medicoId } = req.params;
+        const { practicaId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarPractica(medicoId, practicaId);
+            res.status(200).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async eliminarPractica(req, res, next) {
+        const { medicoId, practicaId } = req.params;
+        try {
+            await this.MedicoService.eliminarPractica(medicoId, practicaId);
+            res.status(200).json({ message: 'Práctica eliminada del médico correctamente' });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async agregarSede(req, res, next) {
+        const { medicoId } = req.params;
+        const { sedeId } = req.body;
+        try {
+            const medico = await this.MedicoService.agregarSede(medicoId, sedeId);
+            res.status(200).json(medico);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async eliminarSede(req, res, next) {
+        const { medicoId, sedeId } = req.params;
+        try {
+            await this.MedicoService.eliminarSede(medicoId, sedeId);
+            res.status(200).json({ message: 'Sede eliminada del médico correctamente' });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async consultarDisponibilidad(req, res, next) {
+        const { medicoId } = req.params;
+        try {
+            const resultado = await this.turnoService.consultarDisponibilidad(medicoId, req.validatedQuery);
+            res.status(200).json(resultado);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async obtenerHistorialTurnos(req, res, next) {
+        const { medicoId } = req.params;
+        try {
+            const turnos = await this.turnoService.historialPorMedico(medicoId);
+            res.status(200).json(turnos);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
