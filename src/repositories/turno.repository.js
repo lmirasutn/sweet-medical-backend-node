@@ -85,6 +85,15 @@ export class TurnoRepository {
         });
     }
 
+    async existenTurnosFuturosActivos(filtro) {
+        const query = {
+            ...filtro,
+            estado: { $in: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO] },
+            fechaHora: { $gt: new Date() }
+        };
+        return await TurnoModel.exists(query);
+    }
+
     async buscarDisponibles({ medicoId, especialidadId, practicaId, sedeId, fechaDesde, fechaHasta, page = 1, limit = 10, sortBy = 'fechaHora', sortOrder = 'asc' } = {}) {
         const query = {
             estado: EstadoTurno.DISPONIBLE,

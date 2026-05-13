@@ -46,6 +46,10 @@ const pacienteController = new PacienteController();
  *       201:
  *         description: Paciente creado
  *       400:
+ *         description: El plan no pertenece a la obra social indicada
+ *       404:
+ *         description: Obra social no encontrada
+ *       409:
  *         description: Nombre de usuario o DNI ya en uso
  */
 router.get('/', (req, res, next) =>
@@ -96,8 +100,10 @@ router.post('/', (req, res, next) =>
  *     responses:
  *       200:
  *         description: Paciente actualizado
+ *       400:
+ *         description: El plan no pertenece a la obra social indicada
  *       404:
- *         description: Paciente no encontrado
+ *         description: Paciente u obra social no encontrada
  *   delete:
  *     summary: Eliminar un paciente
  *     tags: [Pacientes]
@@ -110,6 +116,8 @@ router.post('/', (req, res, next) =>
  *     responses:
  *       200:
  *         description: Paciente eliminado
+ *       400:
+ *         description: El paciente tiene turnos futuros activos
  *       404:
  *         description: Paciente no encontrado
  */

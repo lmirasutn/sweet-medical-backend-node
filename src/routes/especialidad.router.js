@@ -36,8 +36,8 @@ const especialidadController = new EspecialidadController();
  *     responses:
  *       201:
  *         description: Especialidad creada
- *       400:
- *         description: Error de validación
+ *       409:
+ *         description: Ya existe una especialidad con ese nombre
  */
 router.get('/', (req, res, next) => especialidadController.obtenerTodos(req, res, next));
 router.post('/', (req, res, next) => especialidadController.crear(req, res, next));
@@ -97,6 +97,8 @@ router.post('/', (req, res, next) => especialidadController.crear(req, res, next
  *     responses:
  *       200:
  *         description: Especialidad eliminada
+ *       400:
+ *         description: Tiene turnos futuros asociados o hay médicos que la tienen asignada
  *       404:
  *         description: Especialidad no encontrada
  */

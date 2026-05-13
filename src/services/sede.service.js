@@ -1,11 +1,17 @@
 import { SedeRepository } from '../repositories/sede.repository.js';
-import { ConflictError } from '../error/appError.js';
+import { TurnoRepository } from '../repositories/turno.repository.js';
+import { MedicoRepository } from '../repositories/medico.repository.js';
+import { ConflictError, ValidationError } from '../error/appError.js';
 
 export class SedeService {
     constructor({
-        sedeRepository = SedeRepository.instance()
+        sedeRepository = SedeRepository.instance(),
+        turnoRepository = TurnoRepository.instance(),
+        medicoRepository = MedicoRepository.instance()
     } = {}) {
         this.SedeRepository = sedeRepository;
+        this.turnoRepository = turnoRepository;
+        this.medicoRepository = medicoRepository;
     }
 
     static instance() {
@@ -37,6 +43,10 @@ export class SedeService {
 
     async eliminar(id) {
         await this.SedeRepository.findById(id);
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ sede: id });
+        if (tieneTurnosFuturos) throw new ValidationError('No se puede eliminar la sede porque tiene turnos futuros asociados');
+        const tieneMedicos = await this.medicoRepository.existsBySede(id);
+        if (tieneMedicos) throw new ValidationError('No se puede eliminar la sede porque hay médicos que atienden en ella');
         await this.SedeRepository.deleteById(id);
     }
 }

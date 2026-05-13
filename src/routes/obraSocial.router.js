@@ -38,8 +38,8 @@ const obraSocialController = new ObraSocialController();
  *     responses:
  *       201:
  *         description: Obra social creada
- *       400:
- *         description: Error de validación
+ *       409:
+ *         description: Ya existe una obra social con ese nombre
  */
 router.get('/', (req, res, next) => obraSocialController.obtenerTodos(req, res, next));
 router.post('/', (req, res, next) => obraSocialController.crear(req, res, next));
@@ -78,11 +78,42 @@ router.post('/', (req, res, next) => obraSocialController.crear(req, res, next))
  *             properties:
  *               nombre:
  *                 type: string
+ *               planes:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     nombre:
+ *                       type: string
+ *                     coberturasEspecialidad:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           especialidad:
+ *                             type: string
+ *                           nivel:
+ *                             type: string
+ *                             enum: [total, parcial, ninguno]
+ *                           porcentaje:
+ *                             type: number
+ *                     coberturasPractica:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           practica:
+ *                             type: string
+ *                           nivel:
+ *                             type: string
+ *                             enum: [total, parcial, ninguno]
+ *                           porcentaje:
+ *                             type: number
  *     responses:
  *       200:
  *         description: Obra social actualizada
  *       404:
- *         description: Obra social no encontrada
+ *         description: Obra social, especialidad o práctica no encontrada
  *   delete:
  *     summary: Eliminar una obra social
  *     tags: [Obras Sociales]
@@ -95,6 +126,8 @@ router.post('/', (req, res, next) => obraSocialController.crear(req, res, next))
  *     responses:
  *       200:
  *         description: Obra social eliminada
+ *       400:
+ *         description: La obra social tiene pacientes asociados
  *       404:
  *         description: Obra social no encontrada
  */

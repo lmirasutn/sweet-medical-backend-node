@@ -3,6 +3,7 @@ import { UsuarioRepository } from '../repositories/usuario.repository.js';
 import { EspecialidadRepository } from '../repositories/especialidad.repository.js';
 import { PracticaRepository } from '../repositories/practica.repository.js';
 import { SedeRepository } from '../repositories/sede.repository.js';
+import { TurnoRepository } from '../repositories/turno.repository.js';
 import { Agenda } from './agenda.service.js';
 import { Medico } from '../models/medico.model.js';
 import { Usuario } from '../models/usuario.model.js';
@@ -15,6 +16,7 @@ export class MedicoService {
         especialidadRepository = EspecialidadRepository.instance(),
         practicaRepository = PracticaRepository.instance(),
         sedeRepository = SedeRepository.instance(),
+        turnoRepository = TurnoRepository.instance(),
         agenda = Agenda.instance()
     } = {}) {
         this.MedicoRepository = medicoRepository;
@@ -22,6 +24,7 @@ export class MedicoService {
         this.EspecialidadRepository = especialidadRepository;
         this.PracticaRepository = practicaRepository;
         this.SedeRepository = sedeRepository;
+        this.turnoRepository = turnoRepository;
         this.agenda = agenda;
     }
 
@@ -77,8 +80,11 @@ export class MedicoService {
     }
 
     async eliminar(id) {
-        await this.MedicoRepository.findById(id);
+        const medico = await this.MedicoRepository.findById(id);
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ medico: id });
+        if (tieneTurnosFuturos) throw new ValidationError('El médico tiene turnos futuros activos y no puede eliminarse');
         await this.MedicoRepository.deleteById(id);
+        if (medico.usuario?._id) await this.UsuarioRepository.deleteById(medico.usuario._id);
     }
 
     // ── Agenda ────────────────────────────────────────────────────────────────
@@ -118,6 +124,8 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.especialidades.some(e => e._id.toString() === especialidadId);
         if (!existia) throw new NotFoundError('El médico no tiene esa especialidad');
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ medico: medicoId, especialidad: especialidadId });
+        if (tieneTurnosFuturos) throw new ValidationError('El médico tiene turnos futuros asociados a esa especialidad');
         medico.especialidades = medico.especialidades.filter(e => e._id.toString() !== especialidadId);
         await this.MedicoRepository.save(medico);
     }
@@ -135,6 +143,8 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.practicas.some(p => p._id.toString() === practicaId);
         if (!existia) throw new NotFoundError('El médico no tiene esa práctica');
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ medico: medicoId, practica: practicaId });
+        if (tieneTurnosFuturos) throw new ValidationError('El médico tiene turnos futuros asociados a esa práctica');
         medico.practicas = medico.practicas.filter(p => p._id.toString() !== practicaId);
         await this.MedicoRepository.save(medico);
     }
@@ -152,6 +162,8 @@ export class MedicoService {
         const medico = await this.MedicoRepository.findById(medicoId);
         const existia = medico.sedes.some(s => s._id.toString() === sedeId);
         if (!existia) throw new NotFoundError('El médico no tiene esa sede');
+        const tieneTurnosFuturos = await this.turnoRepository.existenTurnosFuturosActivos({ medico: medicoId, sede: sedeId });
+        if (tieneTurnosFuturos) throw new ValidationError('El médico tiene turnos futuros en esa sede');
         medico.sedes = medico.sedes.filter(s => s._id.toString() !== sedeId);
         await this.MedicoRepository.save(medico);
     }

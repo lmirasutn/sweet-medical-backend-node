@@ -65,4 +65,16 @@ export class MedicoRepository {
         return await MedicoModel.findByIdAndDelete(id);
     }
 
+    async existsByEspecialidad(especialidadId) {
+        return await MedicoModel.exists({ especialidades: especialidadId });
+    }
+
+    async existsByPractica(practicaId) {
+        return await MedicoModel.exists({ practicas: practicaId });
+    }
+
+    async existsBySede(sedeId) {
+        return await MedicoModel.exists({ sedes: sedeId });
+    }
+
 }

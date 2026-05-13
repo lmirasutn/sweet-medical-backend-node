@@ -74,6 +74,8 @@ export class TurnoService {
         const turno = await this.turnoRepository.findById(turnoId);
         if (turno.estado !== EstadoTurno.DISPONIBLE) throw new ValidationError("El turno no está disponible");
 
+        await this.pacienteRepository.findById(pacienteId);
+
         turno.paciente = pacienteId;
         turno.estado = EstadoTurno.RESERVADO;
 

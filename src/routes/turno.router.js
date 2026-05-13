@@ -112,7 +112,7 @@ router.get("/buscar/:pacienteId",
  *       400:
  *         description: El turno no está disponible
  *       404:
- *         description: Turno no encontrado
+ *         description: Turno o paciente no encontrado
  */
 router.post("/",
   validarSchema(turnoSchema),
@@ -149,7 +149,7 @@ router.post("/",
  *       200:
  *         description: Turno cancelado exitosamente
  *       400:
- *         description: No se puede cancelar con menos de 1 hora de anticipación
+ *         description: Error de validación (turno ya cancelado, menos de 1 hora de anticipación, o paciente no pertenece al turno)
  *       404:
  *         description: Turno no encontrado
  */
@@ -185,7 +185,7 @@ router.delete("/:turnoId/paciente", (req, res, next) => turnoController.cancelar
  *       200:
  *         description: Turno cancelado exitosamente
  *       400:
- *         description: No se puede cancelar con menos de 1 hora de anticipación
+ *         description: Error de validación (turno ya cancelado, menos de 1 hora de anticipación, o médico no pertenece al turno)
  *       404:
  *         description: Turno no encontrado
  */
@@ -259,9 +259,11 @@ router.patch("/:turnoId/cambio-fecha/paciente",
  *       200:
  *         description: Solicitud de cambio enviada al paciente
  *       400:
- *         description: Ya existe una solicitud pendiente o error de validación
+ *         description: Error de validación
  *       404:
  *         description: Turno no encontrado
+ *       409:
+ *         description: Ya existe una solicitud de cambio pendiente
  */
 router.post("/:turnoId/solicitud-cambio-fecha/medico",
   validarSchema(solicitudCambioFechaMedicoSchema),

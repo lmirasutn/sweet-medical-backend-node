@@ -44,7 +44,7 @@ const medicoController = new MedicoController();
  *     responses:
  *       201:
  *         description: Médico creado
- *       400:
+ *       409:
  *         description: Nombre de usuario o matrícula ya en uso
  */
 router.get("/", (req, res, next) =>
@@ -107,6 +107,8 @@ router.post("/", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Médico eliminado
+ *       400:
+ *         description: El médico tiene turnos futuros activos
  *       404:
  *         description: Médico no encontrado
  */
@@ -141,6 +143,7 @@ router.delete("/:medicoId", (req, res, next) =>
  *           schema:
  *             type: object
  *             required: [sedeId, disponibilidad]
+ *             description: Se debe indicar exactamente uno de especialidadId o practicaId
  *             properties:
  *               especialidadId:
  *                 type: string
@@ -174,9 +177,11 @@ router.delete("/:medicoId", (req, res, next) =>
  *       201:
  *         description: Agenda creada y turnos generados
  *       400:
- *         description: Error de validación o conflicto de horario
+ *         description: Error de validación
  *       404:
  *         description: Médico no encontrado
+ *       409:
+ *         description: Solapamiento de horario con agenda existente
  */
 router.post("/:medicoId/agenda",
   validarSchema(agendaSchema),
@@ -211,7 +216,7 @@ router.post("/:medicoId/agenda",
  *     responses:
  *       200:
  *         description: Especialidad agregada
- *       400:
+ *       409:
  *         description: El médico ya tiene esa especialidad
  */
 router.post("/:medicoId/especialidades", (req, res, next) =>
@@ -238,6 +243,8 @@ router.post("/:medicoId/especialidades", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Especialidad eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros con esa especialidad
  *       404:
  *         description: El médico no tiene esa especialidad
  */
@@ -271,7 +278,7 @@ router.delete("/:medicoId/especialidades/:especialidadId", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Práctica agregada
- *       400:
+ *       409:
  *         description: El médico ya tiene esa práctica
  */
 router.post("/:medicoId/practicas", (req, res, next) =>
@@ -298,6 +305,8 @@ router.post("/:medicoId/practicas", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Práctica eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros con esa práctica
  *       404:
  *         description: El médico no tiene esa práctica
  */
@@ -331,7 +340,7 @@ router.delete("/:medicoId/practicas/:practicaId", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Sede agregada
- *       400:
+ *       409:
  *         description: El médico ya atiende en esa sede
  */
 router.post("/:medicoId/sedes", (req, res, next) =>
@@ -358,6 +367,8 @@ router.post("/:medicoId/sedes", (req, res, next) =>
  *     responses:
  *       200:
  *         description: Sede eliminada
+ *       400:
+ *         description: El médico tiene turnos futuros en esa sede
  *       404:
  *         description: El médico no tiene esa sede
  */
@@ -392,6 +403,7 @@ router.get("/:medicoId/turnos", (req, res, next) =>
  * /medicos/{medicoId}/disponibilidad:
  *   get:
  *     summary: Consultar turnos disponibles del médico para una especialidad o práctica
+ *     description: Se debe indicar exactamente uno de especialidadId o practicaId
  *     tags: [Médicos]
  *     parameters:
  *       - in: path
@@ -403,12 +415,12 @@ router.get("/:medicoId/turnos", (req, res, next) =>
  *         name: especialidadId
  *         schema:
  *           type: string
- *         description: ID de la especialidad (mutuamente exclusivo con practicaId)
+ *         description: ID de la especialidad (requerido si no se indica practicaId)
  *       - in: query
  *         name: practicaId
  *         schema:
  *           type: string
- *         description: ID de la práctica (mutuamente exclusivo con especialidadId)
+ *         description: ID de la práctica (requerido si no se indica especialidadId)
  *       - in: query
  *         name: fechaDesde
  *         schema:
