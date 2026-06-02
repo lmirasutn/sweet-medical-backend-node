@@ -81,7 +81,27 @@ export class TurnoService {
 
         const turnoGuardado = await this.turnoRepository.save(turno);
         await this.turnoRepository.deleteDisponiblesByMedicoAndFechaHora(turno.medico, turno.fechaHora);
+
+        await this.notificacionRepository.create({
+            destinatario: await this.#usuarioIdDeMedico(turno.medico),
+            remitente: await this.#usuarioIdDePaciente(pacienteId),
+            mensaje: `El paciente reservó el turno del ${dayjs(turno.fechaHora).format("DD/MM/YYYY HH:mm")}`,
+            fechaHoraCreacion: new Date()
+        });
+
         return turnoGuardado;
+    }
+
+    async altaMultipleTurnos(turnoIds, pacienteId) {
+        const resultados = await Promise.allSettled(
+            turnoIds.map(turnoId => this.altaTurno(turnoId, pacienteId))
+        );
+
+        return turnoIds.map((turnoId, i) => {
+            const r = resultados[i];
+            if (r.status === 'fulfilled') return { turnoId, ok: true, turno: r.value };
+            return { turnoId, ok: false, error: r.reason.message };
+        });
     }
 
     async cambiarFechaPaciente(turnoId, pacienteId, nuevoTurnoId) {

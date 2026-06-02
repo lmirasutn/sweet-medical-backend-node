@@ -3,6 +3,7 @@ import { TurnoController } from "../controllers/turno.controller.js";
 import { validarSchema } from "../middlewares/validarCampos.middleware.js";
 import {
   turnoSchema,
+  reservaMultipleSchema,
   solicitudCambioFechaPacienteSchema,
   solicitudCambioFechaMedicoSchema,
   respuestaSolicitudCambioFechaSchema,
@@ -83,6 +84,70 @@ const turnoController = new TurnoController();
 router.get("/disponibles/:pacienteId",
   validarSchema(busquedaTurnoSchema, 'query'),
   (req, res, next) => turnoController.buscarTurnosConCobertura(req, res, next)
+);
+
+/**
+ * @openapi
+ * /turnos/reservar-multiple:
+ *   post:
+ *     summary: Reservar múltiples turnos del carrito de preselección
+ *     description: Intenta reservar cada turno de la lista. Devuelve resultado individual por turno (éxito o error). Usa HTTP 207 Multi-Status.
+ *     tags: [Turnos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [turnoIds, pacienteId]
+ *             properties:
+ *               turnoIds:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 minItems: 1
+ *                 description: Lista de IDs de turnos disponibles a reservar
+ *                 example: ["664f1a2b3c4d5e6f7a8b9c0d", "664f1a2b3c4d5e6f7a8b9c0e"]
+ *               pacienteId:
+ *                 type: string
+ *                 example: "664f1a2b3c4d5e6f7a8b9c0f"
+ *     responses:
+ *       207:
+ *         description: Resultado por turno (algunos pueden haber fallado)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 reservados:
+ *                   type: integer
+ *                   description: Cantidad de turnos reservados exitosamente
+ *                 fallidos:
+ *                   type: integer
+ *                   description: Cantidad de turnos que fallaron
+ *                 resultados:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       turnoId:
+ *                         type: string
+ *                       ok:
+ *                         type: boolean
+ *                       turno:
+ *                         type: object
+ *                         description: Presente solo si ok es true
+ *                       error:
+ *                         type: string
+ *                         description: Presente solo si ok es false
+ *       400:
+ *         description: Error de validación del body
+ *       404:
+ *         description: Paciente no encontrado
+ */
+router.post("/reservar-multiple",
+  validarSchema(reservaMultipleSchema),
+  (req, res, next) => turnoController.altaMultipleTurnos(req, res, next)
 );
 
 /**
