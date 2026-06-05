@@ -55,7 +55,10 @@ export class Agenda {
         const horizonte = disponibilidad.fechaFin
             ? dayjs(disponibilidad.fechaFin).endOf('day')
             : ahora.add(HORIZONTE_DIAS, 'day').endOf('day');
-        let fecha = ahora.startOf('day');
+        const inicio = disponibilidad.fechaInicio
+            ? dayjs(disponibilidad.fechaInicio).startOf('day')
+            : ahora.startOf('day');
+        let fecha = inicio.isBefore(ahora) ? ahora.startOf('day') : inicio;
 
         while (fecha.valueOf() <= horizonte.valueOf()) {
             if (DIAS_SEMANA[fecha.day()] === disponibilidad.diaSemana) {

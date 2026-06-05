@@ -341,6 +341,7 @@ router.post("/:turnoId/solicitud-cambio-fecha/medico",
   (req, res, next) => turnoController.proponerCambioFechaMedico(req, res, next)
 );
 
+
 /**
  * @openapi
  * /turnos/{turnoId}/solicitud-cambio-fecha/paciente:
