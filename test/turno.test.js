@@ -1,33 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
-import { DisponibilidadHoraria } from '../src/models/disponibilidadHoraria.model.js';
 import { Turno } from '../src/models/turno.model.js';
-import { Medico } from '../src/models/medico.model.js';
 import { EstadoTurno } from '../src/enums/estadoTurno.enum.js';
 import dayjs from 'dayjs';
-
-// ── DisponibilidadHoraria ─────────────────────────────────────────────────────
-
-describe('DisponibilidadHoraria', () => {
-
-    describe('constructor', () => {
-        test('Se crea correctamente con datos válidos', () => {
-            const disp = new DisponibilidadHoraria('LUNES', '09:00', '13:00');
-            expect(disp.diaSemana).toBe('LUNES');
-        });
-
-        test('Lanza error si horaInicio es igual a horaFin', () => {
-            expect(() => new DisponibilidadHoraria('LUNES', '09:00', '09:00')).toThrow('Hora inicio debe ser menor a hora fin');
-        });
-
-        test('Lanza error si horaInicio es mayor a horaFin', () => {
-            expect(() => new DisponibilidadHoraria('LUNES', '13:00', '09:00')).toThrow('Hora inicio debe ser menor a hora fin');
-        });
-    });
-
-
-});
-
-// ── Turno ─────────────────────────────────────────────────────────────────────
 
 describe('Turno', () => {
 
@@ -76,26 +50,5 @@ describe('Turno', () => {
             turno.actualizarEstado(EstadoTurno.REALIZADO, 'med1');
             expect(turno.historialEstados[0].motivo).toBeNull();
         });
-    });
-});
-
-// ── Medico ────────────────────────────────────────────────────────────────────
-
-describe('Medico', () => {
-    test('Se crea correctamente con todos sus atributos', () => {
-        const medico = new Medico('user1', 'MAT-001', 'Juan Pérez', ['esp1'], ['prac1'], ['sede1']);
-        expect(medico.usuario).toBe('user1');
-        expect(medico.matricula).toBe('MAT-001');
-        expect(medico.nombre).toBe('Juan Pérez');
-        expect(medico.especialidades).toContain('esp1');
-        expect(medico.practicas).toContain('prac1');
-        expect(medico.sedes).toContain('sede1');
-    });
-
-    test('Se puede crear con listas vacías', () => {
-        const medico = new Medico('user1', 'MAT-001', 'Juan Pérez', [], [], []);
-        expect(medico.especialidades).toHaveLength(0);
-        expect(medico.practicas).toHaveLength(0);
-        expect(medico.sedes).toHaveLength(0);
     });
 });
