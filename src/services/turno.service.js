@@ -152,6 +152,7 @@ export class TurnoService {
     async proponerCambioFechaMedico(turnoId, nuevoTurnoId) {
         const turno = await this.turnoRepository.findById(turnoId);
         if (turno.estado !== EstadoTurno.RESERVADO) throw new ValidationError("Solo se puede solicitar cambio en turnos reservados");
+        if (turno.solicitudCambioFecha?.estado === EstadoSolicitudCambio.PENDIENTE) throw new ValidationError("Ya existe una solicitud de cambio pendiente");
 
         const turnoNuevo = await this.turnoRepository.findById(nuevoTurnoId);
         if (turnoNuevo.estado !== EstadoTurno.DISPONIBLE) throw new ValidationError("El turno seleccionado no está disponible");
